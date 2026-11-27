@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+{% block title %}Product Development - {{ business.name }}{% endblock %}
+
+{% block body %}
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface flex flex-col py-6 px-4 z-50 overflow-y-auto" style="border-right: 1px solid #eceef0;">
+  <div class="mb-10 px-2">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary">
+        <span class="material-symbols-outlined">insights</span>
+      </div>
+      <div>
+        <h2 class="font-bold text-primary leading-tight" style="font-family:'Manrope',sans-serif;">Research</h2>
+        <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Intelligence Suite</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1 text-sm">
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('research.networking') }}">
+      <span class="material-symbols-outlined">hub</span>
+      Networking &amp; Investment
+    </a>
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('research.saturation') }}">
+      <span class="material-symbols-outlined">map</span>
+      Saturation Map
+    </a>
+    <a class="flex items-center gap-3 bg-white text-primary rounded-lg px-4 py-3 shadow-sm font-semibold" href="{{ url_for('research.products') }}">
+      <span class="material-symbols-outlined">inventory_2</span>
+      Product Research
+    </a>
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('research.marketing') }}">
+      <span class="material-symbols-outlined">campaign</span>
+      Marketing
+    </a>
+  </nav>
+  <div class="mt-auto pt-6 border-t border-slate-100 space-y-1">
+    <a href="{{ url_for('home.dashboard') }}" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-primary transition-colors rounded-lg text-sm">
+      <span class="material-symbols-outlined text-xl">home</span> Dashboard
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-error transition-colors w-full text-left text-sm rounded-lg">
+        <span class="material-symbols-outlined text-xl">logout</span> Sign Out
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="ml-64 min-h-screen">
+  <!-- Header with action button -->
+  <header class="w-full sticky top-0 z-40 bg-white/80 backdrop-blur-xl px-8 h-16 flex justify-between items-center" style="border-bottom: 1px solid #eceef0;">
+    <span class="font-bold text-primary" style="font-family:'Manrope',sans-serif;">Product Research</span>
+    <div class="flex items-center gap-3">
+      <button class="flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md font-semibold text-sm hover:opacity-90 transition-all active:scale-95" onclick="openModal('addProductModal')">
+        <span class="material-symbols-outlined text-sm">add</span>
+        Add Product / Service
+      </button>
+      <a href="{{ url_for('profile.view') }}"><span class="material-symbols-outlined text-slate-400 hover:text-primary cursor-pointer transition-colors">account_circle</span></a>
+    </div>
+  </header>
+  <div class="max-w-6xl mx-auto pb-12 px-8 pt-8">
+
+    <header class="mb-10">
+      <h1 class="text-4xl font-bold text-primary tracking-tight mb-2 font-['Manrope']">Products &amp; Services</h1>
+      <p class="text-on-surface-variant font-['Inter']">Manage your offerings and get AI improvement suggestions for <strong>{{ business.name }}</strong>.</p>
+    </header>
+
+    {% if not products %}
+    <!-- Empty State -->
+    <div class="flex flex-col items-center justify-center py-24 text-center bg-surface-container-lowest rounded-xl">
+      <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mb-6">
+        <span class="material-symbols-outlined text-4xl text-outline">inventory_2</span>
+      </div>
+      <h2 class="text-2xl font-bold text-primary mb-3 font-['Manrope']">No Products Yet</h2>
+      <p class="text-on-surface-variant max-w-md mb-8 font-['Inter']">Add your products or services to get AI-powered improvement suggestions.</p>
+      <button class="flex items-center gap-2 bg-primary text-on-primary px-8 py-4 rounded-md font-bold text-sm shadow-md hover:opacity-90 transition-all" onclick="openModal('addProductModal')">
+        <span class="material-symbols-outlined">add</span>
+        Add Your First Product
+      </button>
+    </div>
+
+    {% else %}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {% for product in products %}
+      <article class="bg-surface-container-lowest rounded-xl p-6 shadow-sm border border-transparent hover:border-outline-variant/20 transition-all" id="product-{{ product.id }}">
+        <div class="flex items-start justify-between mb-4">
+          <div>
+            <div class="flex items-center gap-3 mb-1">
+              <h3 class="font-bold text-primary text-xl font-['Manrope']">{{ product.name }}</h3>
+              <span class="text-[10px] font-bold px-2 py-1 rounded uppercase tracking-widest {% if product.type == 'service' %}bg-primary-container/20 text-on-primary-container{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">{{ product.type|title }}</span>
+              {% if not product.is_active %}<span class="text-[10px] font-bold px-2 py-1 rounded uppercase bg-error-container text-on-error-container">Inactive</span>{% endif %}
+            </div>
+            {% if product.category %}<p class="text-xs text-secondary font-semibold">{{ product.category }}</p>{% endif %}
+          </div>
+        </div>
+
+        {% if product.description %}
+        <p class="text-sm text-on-surface-variant mb-4 leading-relaxed font-['Inter']">{{ product.description }}</p>
+        {% endif %}
+
+        {% if product.price_to_charge or product.cost_to_produce or product.margin is not none or product.estimated_monthly_sales %}
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          {% if product.price_to_charge %}
+          <div class="bg-surface-container-low rounded-md p-3">
+            <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-tight mb-1">Price</span>
+            <span class="font-bold text-primary">${{ "%.2f"|format(product.price_to_charge|float) }}</span>
+          </div>
+          {% endif %}
+          {% if product.cost_to_produce %}
+          <div class="bg-surface-container-low rounded-md p-3">
+            <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-tight mb-1">Cost</span>
+            <span class="font-bold text-on-surface">${{ "%.2f"|format(product.cost_to_produce|float) }}</span>
+          </div>
+          {% endif %}
+          {% if product.margin is not none %}
+          <div class="bg-surface-container-low rounded-md p-3">
+            <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-tight mb-1">Margin</span>
+            <span class="font-bold {% if product.margin > 0 %}text-secondary{% else %}text-error{% endif %}">${{ "%.2f"|format(product.margin) }}</span>
+          </div>
+          {% endif %}
+          {% if product.estimated_monthly_sales %}
+          <div class="bg-surface-container-low rounded-md p-3">
+            <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-tight mb-1">Est. Sales/mo</span>
+            <span class="font-bold text-on-surface">{{ product.estimated_monthly_sales }}</span>
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        {% if product.active_suggestions %}
+        <div class="mb-4" id="suggestions-{{ product.id }}" data-page-size="5">
+          <button type="button" class="flex items-center gap-2 text-primary text-sm font-semibold hover:underline suggestions-toggle" aria-expanded="false">
+            <span class="material-symbols-outlined text-sm">auto_awesome</span>
+            AI Suggestions ({{ product.active_suggestions|length }})
+          </button>
+          <div class="product-suggestions-menu is-hidden mt-3 bg-surface-container-low rounded-xl p-4">
+            <h4 class="text-xs font-bold text-primary uppercase tracking-widest mb-3">AI Suggestions</h4>
+            <div class="product-suggestions-list space-y-3">
+              {% for suggestion in product.active_suggestions %}
+              <div class="suggestion-item flex items-start justify-between gap-3 p-3 bg-surface-container-lowest rounded-md" id="suggestion-{{ suggestion.id }}" data-index="{{ loop.index0 }}">
+                <p class="text-sm text-on-surface-variant leading-relaxed font-['Inter']">{{ suggestion.suggestion_text }}</p>
+                <button class="dismiss-suggestion flex-shrink-0 text-xs text-outline hover:text-error font-medium" data-id="{{ suggestion.id }}" data-product="{{ product.id }}">Dismiss</button>
+              </div>
+              {% endfor %}
+            </div>
+            <div class="suggestion-pager flex items-center gap-3 mt-3">
+              <button type="button" class="text-xs text-primary font-semibold suggestions-prev">Prev</button>
+              <span class="suggestion-pager__status text-xs text-on-surface-variant">1 / 1</span>
+              <button type="button" class="text-xs text-primary font-semibold suggestions-next">Next</button>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Hidden data for JS -->
+        <div class="product-data hidden"
+             data-name="{{ product.name }}"
+             data-type="{{ product.type }}"
+             data-category="{{ product.category or '' }}"
+             data-description="{{ product.description or '' }}"
+             data-cost="{{ product.cost_to_produce or '' }}"
+             data-price="{{ product.price_to_charge or '' }}"
+             data-sales="{{ product.estimated_monthly_sales or '' }}"></div>
+
+        <div class="flex items-center gap-3 pt-4 border-t border-surface-container">
+          <button class="flex items-center gap-1 text-sm font-semibold text-primary hover:underline" onclick="openEditModal({{ product.id }}, this)">
+            <span class="material-symbols-outlined text-sm">edit</span>
+            Edit
+          </button>
+          <form method="POST" action="{{ url_for('research.product_delete', product_id=product.id) }}" class="inline" onsubmit="return confirm('Delete {{ product.name }}?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="flex items-center gap-1 text-sm font-semibold text-error hover:underline">
+              <span class="material-symbols-outlined text-sm">delete</span>
+              Delete
+            </button>
+          </form>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+  </div>
+</main>
+
+<!-- Add Product Modal -->
+<div class="modal modal--product fixed inset-0 z-50 hidden items-center justify-center" id="addProductModal" role="dialog" aria-modal="true">
+  <div class="modal__backdrop absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="closeModal('addProductModal')"></div>
+  <div class="relative bg-surface-container-lowest rounded-xl shadow-2xl w-full max-w-lg mx-4 z-10">
+    <div class="flex items-center justify-between p-6 border-b border-outline-variant/15">
+      <h2 class="text-xl font-bold text-primary font-['Manrope']">Add Product / Service</h2>
+      <button class="text-on-surface-variant hover:text-primary" onclick="closeModal('addProductModal')">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <form method="POST" action="{{ url_for('research.product_create') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="p-6 grid grid-cols-2 gap-4">
+        <div class="col-span-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-2" for="add_name">Name *</label>
+          <input class="w-full bg-surface-container-high border-none rounded-md px-4 py-3 text-sm focus:ring-1 focus:ring-primary font-['Inter']" type="text" id="add_name" name="name" required/>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-2" for="add_type">Type</label>
+          <select class="w-full bg-surface-container-high border-none rounded-md px-4 py-3 text-sm focus:ring-1 focus:ring-primary font-['Inter']" id="add_type" name="type">
+            <option value="product">Product</option>
+            <option value="service">Service</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-2" for="add_category">Category</label>
+          <input class="w-full bg-surface-container-high border-none rounded-md px-4 py-3 text-sm focus:ring-1 focus:ring-primary font-['Inter']" type="text" id="add_category" name="category" placeholder="e.g. Baked Goods"/>
+        </div>
+        <div class="col-span-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-2" for="add_description">Description</label>
+          <textarea class="w-full bg-surface-container-high border-none rounded-md px-4 py-3 text-sm focus:ring-1 focus:ring-primary font-['Inter']" id="add_description" name="description" rows="2"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-2" for="add_cost">Cost to Produce ($)</label>
+          <input class="w-full bg-surface-container-high border-none rounded-md px-4 py-3 text-sm focus:ring-1 focus:ring-primary font-['Inter']" type="number" step="0.01" id="add_cost" name="cost_to_produce" placeholder="0.00"/>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-2" for="add_price">Price to Charge ($)</label>
+          <input class="w-full bg-surface-container-high border-none rounded-md px-4 py-3 text-sm focus:ring-1 focus:ring-primary font-['Inter']" type="number" step="0.01" id="add_price" name="price_to_charge" placeholder="0.00"/>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-2" for="add_sales">Est. Monthly Sales</label>
+          <input class="w-full bg-surface-container-high border-none rounded-md px-4 py-3 text-sm focus:ring-1 focus:ring-primary font-['Inter']" type="number" id="add_sales" name="estimated_monthly_sales" placeholder="0"/>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-3 p-6 border-t border-outline-variant/15">
+        <button type="button" class="px-6 py-2 text-on-surface-variant text-sm font-semibold hover:text-primary" onclick="closeModal('addProductModal')">Cancel</button>
+        <button type="submit" class="px-6 py-2 bg-primary text-on-primary rounded-md text-sm font-bold hover:opacity-90 transition-all">Add Product</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Product Modal -->
+<div class="modal modal--product fixed inset-0 z-50 hidden items-center justify-center" id="editProductModal" role="dialog" aria-modal="true">
+  <div class="modal__backdrop absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="closeModal('editProductModal')"></div>
+  <div class="relative bg-surface-container-lowest rounded-xl shadow-2xl w-full max-w-lg mx-4 z-10">
+    <div class="flex items-center justify-between p-6 border-b border-outline-variant/15">
+      <h2 class="text-xl font-bold text-primary font-['Manrope']">Edit Product</h2>
+      <button class="text-on-surface-variant hover:text-primary" onclick="closeModal('editProductModal')">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <form method="POST" id="editProductForm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="p-6 grid grid-cols-2 gap-4">
+        <div class="col-span-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-2" for="edit_name">Name</label>
+          <input class="w-full bg-surface-container-high border-none rounded-md px-4 py-3 text-sm focus:ring-1 focus:ring-primary font-['Inter']" type="text" id="edit_name" name="name" required/>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-2" for="edit_type">Type</label>
+          <select class="w-full bg-surface-container-high border-none rounded-md px-4 py-3 text-sm focus:ring-1 focus:ring-primary font-['Inter']" id="edit_type" name="type">
+            <option value="product">Product</option>
+            <option value="service">Service</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-2" for="edit_category">Category</label>
+          <input class="w-full bg-surface-container-high border-none rounded-md px-4 py-3 text-sm focus:ring-1 focus:ring-primary font-['Inter']" type="text" id="edit_category" name="category"/>
+        </div>
+        <div class="col-span-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-2" for="edit_description">Description</label>
+          <textarea class="w-full bg-surface-container-high border-none rounded-md px-4 py-3 text-sm focus:ring-1 focus:ring-primary font-['Inter']" id="edit_description" name="description" rows="2"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-2" for="edit_cost">Cost to Produce ($)</label>
+          <input class="w-full bg-surface-container-high border-none rounded-md px-4 py-3 text-sm focus:ring-1 focus:ring-primary font-['Inter']" type="number" step="0.01" id="edit_cost" name="cost_to_produce"/>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-2" for="edit_price">Price to Charge ($)</label>
+          <input class="w-full bg-surface-container-high border-none rounded-md px-4 py-3 text-sm focus:ring-1 focus:ring-primary font-['Inter']" type="number" step="0.01" id="edit_price" name="price_to_charge"/>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-2" for="edit_sales">Est. Monthly Sales</label>
+          <input class="w-full bg-surface-container-high border-none rounded-md px-4 py-3 text-sm focus:ring-1 focus:ring-primary font-['Inter']" type="number" id="edit_sales" name="estimated_monthly_sales"/>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-3 p-6 border-t border-outline-variant/15">
+        <button type="button" class="px-6 py-2 text-on-surface-variant text-sm font-semibold hover:text-primary" onclick="closeModal('editProductModal')">Cancel</button>
+        <button type="submit" class="px-6 py-2 bg-primary text-on-primary rounded-md text-sm font-bold hover:opacity-90 transition-all">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/products.js') }}"></script>
+{% endblock %}

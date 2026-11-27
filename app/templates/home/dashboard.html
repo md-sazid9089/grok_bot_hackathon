@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — LaunchPad{% endblock %}
+
+{% block body %}
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface flex flex-col py-6 px-4 z-50 overflow-y-auto" style="border-right: 1px solid #eceef0;">
+  <div class="mb-10 px-4">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary">
+        <span class="material-symbols-outlined">rocket_launch</span>
+      </div>
+      <div>
+        <h2 class="font-bold text-primary leading-tight" style="font-family:'Manrope',sans-serif;">LaunchPad</h2>
+        <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Business Suite</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1">
+    <a href="{{ url_for('home.dashboard') }}" class="flex items-center gap-3 bg-white text-primary rounded-lg px-4 py-3 shadow-sm font-medium text-sm">
+      <span class="material-symbols-outlined">dashboard</span> Overview
+    </a>
+    <a href="{{ url_for('branding.logo') }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg text-sm">
+      <span class="material-symbols-outlined">auto_awesome</span> Branding
+    </a>
+    <a href="{{ url_for('businesses.list_businesses') }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg text-sm">
+      <span class="material-symbols-outlined">store</span> Businesses
+    </a>
+    <a href="{{ url_for('planning.swot') }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg text-sm">
+      <span class="material-symbols-outlined">architecture</span> Planning
+    </a>
+    <a href="{{ url_for('research.marketing') }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg text-sm">
+      <span class="material-symbols-outlined">insights</span> Research
+    </a>
+  </nav>
+  <div class="mt-auto pt-6 space-y-1">
+    <a href="{{ url_for('profile.view') }}" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-primary transition-colors rounded-lg text-sm">
+      <span class="material-symbols-outlined text-xl">person</span> Profile
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}" style="margin:0;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-error transition-colors w-full text-left text-sm rounded-lg">
+        <span class="material-symbols-outlined text-xl">logout</span> Sign Out
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="ml-64 min-h-screen">
+  <!-- Header -->
+  <header class="w-full sticky top-0 z-40 bg-white/80 backdrop-blur-xl px-10 h-16 flex justify-between items-center" style="border-bottom:1px solid #eceef0;">
+    <span class="font-bold text-primary" style="font-family:'Manrope',sans-serif;">Dashboard</span>
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-on-primary text-sm font-bold">
+        {{ current_user.first_name[0] }}{{ current_user.last_name[0] }}
+      </div>
+      <div class="hidden md:block">
+        <p class="text-sm font-semibold text-primary leading-none">{{ current_user.full_name }}</p>
+        {% if active_business %}<p class="text-xs text-slate-500 mt-0.5">{{ active_business.name }}</p>{% endif %}
+      </div>
+    </div>
+  </header>
+
+  <!-- Page Canvas -->
+  <div class="p-10 max-w-7xl mx-auto flex flex-col justify-center" style="min-height: calc(100vh - 64px);">
+    <!-- Welcome Section -->
+    <section class="mb-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div>
+        {% if active_business %}
+        <span class="inline-flex items-center gap-2 px-3 py-1 bg-secondary-container text-on-secondary-container rounded-full text-[10px] font-extrabold uppercase tracking-widest mb-4">
+          <span class="w-1.5 h-1.5 bg-secondary rounded-full"></span> Active Business
+        </span>
+        {% endif %}
+        <h1 class="text-6xl font-black tracking-tight text-primary mb-3" style="font-family:'Manrope',sans-serif;">Welcome back, {{ current_user.first_name }}!</h1>
+        {% if active_business %}
+        <p class="text-xl text-slate-600 font-medium">Currently managing <span class="text-primary font-bold">{{ active_business.name }}</span></p>
+        {% else %}
+        <p class="text-xl text-slate-600 font-medium">Get started by creating your first business.</p>
+        {% endif %}
+      </div>
+      {% if active_business %}
+      <div class="w-full md:w-80 bg-surface-container-low p-6 rounded-xl editorial-shadow">
+        <div class="flex justify-between items-center mb-3">
+          <span class="text-xs font-bold text-primary uppercase tracking-tighter">Profile Completeness</span>
+          <span class="text-sm font-bold text-secondary">{{ active_business.data_completeness_score }}%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div class="h-full bg-secondary" style="width: {{ active_business.data_completeness_score }}%;"></div>
+        </div>
+        <p class="text-[10px] text-slate-500 mt-3 font-medium">Complete your profile to unlock funding opportunities.</p>
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- Module Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+      <!-- Branding -->
+      <a href="{{ url_for('branding.logo') }}" class="quick-card">
+        <span class="material-symbols-outlined quick-card__icon">auto_awesome</span>
+        <h3 class="quick-card__title">Branding</h3>
+        <div class="quick-card__desc">
+          <ul class="space-y-2">
+            <li class="flex items-center gap-2 text-xs"><span class="material-symbols-outlined text-primary text-base">palette</span> Visual Logo Design</li>
+            <li class="flex items-center gap-2 text-xs"><span class="material-symbols-outlined text-primary text-base">spellcheck</span> Entity Naming</li>
+            <li class="flex items-center gap-2 text-xs"><span class="material-symbols-outlined text-primary text-base">campaign</span> Advertising Strategy</li>
+          </ul>
+        </div>
+        <div class="quick-card__cta">
+          EXPLORE ASSETS <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </div>
+      </a>
+
+      <!-- Businesses -->
+      <a href="{{ url_for('businesses.list_businesses') }}" class="quick-card">
+        <span class="material-symbols-outlined quick-card__icon">store</span>
+        <h3 class="quick-card__title">Businesses</h3>
+        <div class="quick-card__desc">
+          <ul class="space-y-2">
+            <li class="flex items-center gap-2 text-xs"><span class="material-symbols-outlined text-primary text-base">settings_suggest</span> Entity Management</li>
+            <li class="flex items-center gap-2 text-xs"><span class="material-symbols-outlined text-primary text-base">list_alt</span> Portfolio Overview</li>
+            <li class="flex items-center gap-2 text-xs"><span class="material-symbols-outlined text-primary text-base">add_circle</span> Add New Venture</li>
+          </ul>
+        </div>
+        <div class="quick-card__cta">
+          PORTFOLIO HUB <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </div>
+      </a>
+
+      <!-- Planning -->
+      <a href="{{ url_for('planning.swot') }}" class="quick-card">
+        <span class="material-symbols-outlined quick-card__icon">architecture</span>
+        <h3 class="quick-card__title">Planning</h3>
+        <div class="quick-card__desc">
+          <ul class="space-y-2">
+            <li class="flex items-center gap-2 text-xs"><span class="material-symbols-outlined text-primary text-base">moving</span> Action Roadmap</li>
+            <li class="flex items-center gap-2 text-xs"><span class="material-symbols-outlined text-primary text-base">grid_view</span> SWOT & Risk Matrix</li>
+            <li class="flex items-center gap-2 text-xs"><span class="material-symbols-outlined text-primary text-base">payments</span> Funding Resources</li>
+          </ul>
+        </div>
+        <div class="quick-card__cta">
+          STRATEGY BOARD <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </div>
+      </a>
+
+      <!-- Research -->
+      <a href="{{ url_for('research.marketing') }}" class="quick-card">
+        <span class="material-symbols-outlined quick-card__icon">insights</span>
+        <h3 class="quick-card__title">Research</h3>
+        <div class="quick-card__desc">
+          <ul class="space-y-2">
+            <li class="flex items-center gap-2 text-xs"><span class="material-symbols-outlined text-primary text-base">radar</span> Market Saturation</li>
+            <li class="flex items-center gap-2 text-xs"><span class="material-symbols-outlined text-primary text-base">inventory_2</span> Product Development</li>
+            <li class="flex items-center gap-2 text-xs"><span class="material-symbols-outlined text-primary text-base">group</span> Networking Directory</li>
+          </ul>
+        </div>
+        <div class="quick-card__cta">
+          DATA CENTER <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</main>
+
+<!-- FAB -->
+<a href="{{ url_for('businesses.create') }}" class="fixed bottom-8 right-8 w-14 h-14 bg-secondary text-on-secondary rounded-full flex items-center justify-center editorial-shadow hover:scale-110 active:scale-95 transition-all z-50">
+  <span class="material-symbols-outlined text-3xl">add</span>
+</a>
+{% endblock %}

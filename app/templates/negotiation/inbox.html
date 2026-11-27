@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Offer Inbox - LaunchPad{% endblock %}
+
+{% block body %}
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface flex flex-col py-6 px-4 z-50 overflow-y-auto" style="border-right: 1px solid #eceef0;">
+  <div class="mb-10 px-2">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary">
+        <span class="material-symbols-outlined">mark_email_unread</span>
+      </div>
+      <div>
+        <h2 class="font-bold text-primary leading-tight font-['Manrope']">Offer Inbox</h2>
+        <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Negotiation Hub</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1 text-sm">
+    <a href="{{ url_for('negotiation.inbox') }}" class="flex items-center gap-3 bg-white text-primary rounded-lg px-4 py-3 shadow-sm font-semibold">
+      <span class="material-symbols-outlined">inbox</span> Incoming Offers
+    </a>
+    <a href="{{ url_for('businesses.list_businesses') }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg">
+      <span class="material-symbols-outlined">store</span> My Businesses
+    </a>
+    {% if active_business %}
+    <a href="{{ url_for('equity.equity_listing', business_id=active_business.id) }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg">
+      <span class="material-symbols-outlined">pie_chart</span> Equity Listing
+    </a>
+    {% else %}
+    <a href="{{ url_for('businesses.list_businesses') }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg">
+      <span class="material-symbols-outlined">pie_chart</span> Equity Listing
+    </a>
+    {% endif %}
+  </nav>
+  <div class="mt-auto pt-6 border-t border-slate-100 space-y-1">
+    <a href="{{ url_for('home.dashboard') }}" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-primary transition-colors rounded-lg text-sm">
+      <span class="material-symbols-outlined text-xl">home</span> Dashboard
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}" style="margin:0;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-error transition-colors w-full text-left text-sm rounded-lg">
+        <span class="material-symbols-outlined text-xl">logout</span> Sign Out
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="ml-64 min-h-screen">
+  <header class="w-full sticky top-0 z-40 bg-white/80 backdrop-blur-xl px-8 h-16 flex justify-between items-center" style="border-bottom: 1px solid #eceef0;">
+    <span class="font-bold text-primary" style="font-family:'Manrope',sans-serif;">Offer Inbox</span>
+    <div class="flex items-center gap-3">
+      <a href="{{ url_for('profile.view') }}">
+        <span class="material-symbols-outlined text-slate-400 hover:text-primary cursor-pointer transition-colors">account_circle</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="max-w-5xl mx-auto px-8 py-10">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <h1 class="text-4xl font-extrabold text-primary tracking-tight font-['Manrope']">Offer Inbox</h1>
+        <p class="text-slate-500 mt-2">{{ offers | length }} offer(s) waiting for review.</p>
+      </div>
+    </div>
+
+    {% if offers %}
+    <div class="flex flex-col gap-4">
+      {% for neg in offers %}
+      <div class="bg-white rounded-xl border border-outline-variant/40 p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+          <div>
+            <div class="text-lg font-bold text-primary">{{ neg.business.name }}</div>
+            <div class="text-sm text-slate-500 mt-1">
+              From: <strong>{{ neg.funder.user.full_name }}</strong>
+              {% if neg.funder.organization_name %} ({{ neg.funder.organization_name }}){% endif %}
+            </div>
+            <div class="mt-3 flex flex-wrap gap-4 text-sm text-slate-600">
+              <span>Equity: <strong>{{ neg.equity_pct }}%</strong></span>
+              <span>Offer: <strong>${{ '{:,.0f}'.format(neg.offered_price) }}</strong></span>
+              {% if neg.counter_price %}
+              <span class="text-secondary">Your counter: <strong>${{ '{:,.0f}'.format(neg.counter_price) }}</strong></span>
+              {% endif %}
+            </div>
+            <div class="text-xs text-slate-400 mt-2">Received {{ neg.created_at.strftime('%b %d, %Y') }}</div>
+          </div>
+
+          <div class="flex flex-col items-end gap-3">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold
+              {% if neg.status == 'accepted' or neg.status == 'paid' %}bg-secondary/10 text-secondary{% elif neg.status == 'declined' %}bg-error-container/40 text-error{% elif neg.status == 'countered' %}bg-tertiary/10 text-tertiary{% else %}bg-surface-container-low text-slate-500{% endif %}">
+              {{ neg.status | title }}
+            </span>
+
+            {% if neg.status == 'pending' %}
+            <form method="POST" action="{{ url_for('negotiation.respond_offer', neg_id=neg.id) }}" class="flex flex-col gap-2 items-end">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="flex gap-2">
+                <button type="submit" name="action" value="accept" class="px-3 py-1.5 rounded-md bg-secondary text-on-secondary text-xs font-semibold hover:opacity-90">Accept</button>
+                <button type="submit" name="action" value="decline" class="px-3 py-1.5 rounded-md border border-outline-variant/40 text-slate-600 text-xs font-semibold hover:text-primary hover:border-primary">Decline</button>
+              </div>
+              <div class="flex gap-2 items-center">
+                <input type="number" name="counter_price" class="w-28 rounded-md border border-outline-variant/40 bg-white px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" placeholder="Counter" min="1" step="1000">
+                <button type="submit" name="action" value="counter" class="px-3 py-1.5 rounded-md bg-primary text-on-primary text-xs font-semibold hover:opacity-90">Counter</button>
+              </div>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-white rounded-xl border border-outline-variant/40 p-8 shadow-sm text-center">
+      <p class="text-slate-500">No offers yet. Make sure your equity listing is active so investors can find you.</p>
+    </div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block title %}Investment Profile — LaunchPad{% endblock %}
+
+{% block body %}
+
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 glass-sidebar flex flex-col py-6 px-4 gap-2 z-50">
+  <div class="mb-8 px-4">
+    <h1 class="text-2xl font-bold text-primary tracking-tighter font-['Manrope']">LaunchPad</h1>
+    <p class="text-[10px] uppercase tracking-widest text-slate-500 font-semibold mt-1">Investor Portal</p>
+  </div>
+  <nav class="flex flex-col gap-1 flex-grow">
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.dashboard') }}">
+      <span class="material-symbols-outlined">dashboard</span>
+      <span class="text-sm">Dashboard</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.discover') }}">
+      <span class="material-symbols-outlined">explore</span>
+      <span class="text-sm">Discover</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.investments') }}">
+      <span class="material-symbols-outlined">account_balance_wallet</span>
+      <span class="text-sm">My Investments</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.sector_leaders') }}">
+      <span class="material-symbols-outlined">leaderboard</span>
+      <span class="text-sm">Sector Leaders</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-primary font-bold border-l-4 border-secondary pl-4 bg-surface-container-low transition-all duration-300" href="{{ url_for('funder.profile') }}">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">person</span>
+      <span class="text-sm">Investment Profile</span>
+    </a>
+  </nav>
+  <div class="mt-auto flex flex-col gap-1 pt-6 border-t border-outline-variant/15">
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all" href="{{ url_for('home.dashboard') }}">
+      <span class="material-symbols-outlined">home</span>
+      <span class="text-sm">Home</span>
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="w-full flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-error hover:bg-error-container/20 rounded-md transition-all">
+        <span class="material-symbols-outlined">logout</span>
+        <span class="text-sm">Sign Out</span>
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="ml-64 min-h-screen p-8 lg:p-12">
+
+  <header class="mb-12 max-w-4xl">
+    <h1 class="text-4xl font-extrabold tracking-tight font-['Manrope'] text-primary mb-2">Investment Profile</h1>
+    <p class="text-on-surface-variant max-w-2xl leading-relaxed font-['Inter']">
+      Configure your investor identity and institutional parameters. This information is used to match you with emerging sector leaders and high-potential opportunities.
+    </p>
+  </header>
+
+  <form method="POST" action="{{ url_for('funder.save_profile') }}" class="max-w-4xl space-y-12">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <!-- Section 1: Identity -->
+    <section>
+      <div class="flex items-center gap-4 mb-8">
+        <div class="h-[2px] flex-1 bg-surface-container-highest"></div>
+        <h2 class="text-xs font-bold uppercase tracking-widest text-outline">01. Identity</h2>
+        <div class="h-[2px] flex-1 bg-surface-container-highest"></div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 bg-surface-container-low p-8 rounded-xl">
+        <div>
+          <label class="block text-sm font-semibold text-primary mb-2">Organization Name</label>
+          <input type="text" name="organization_name" class="w-full bg-surface-container-lowest rounded-md px-4 py-3 focus:ring-2 focus:ring-primary shadow-sm text-on-surface placeholder:text-outline-variant border-0" placeholder="e.g. Apex Ventures" value="{{ fp.organization_name or '' if fp else '' }}">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-primary mb-2">Investor Type <span class="text-error">*</span></label>
+          <select name="funder_type" class="w-full bg-surface-container-lowest rounded-md px-4 py-3 focus:ring-2 focus:ring-primary shadow-sm text-on-surface border-0" required>
+            {% for val, label in [('angel','Angel Investor'),('vc','Venture Capital'),('accelerator','Accelerator'),('bank','Bank / Lender'),('grant_org','Grant Organization'),('other','Other')] %}
+            <option value="{{ val }}" {% if fp and fp.funder_type == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-span-2">
+          <label class="block text-sm font-semibold text-primary mb-2">Description</label>
+          <textarea name="description" class="w-full bg-surface-container-lowest rounded-md px-4 py-3 focus:ring-2 focus:ring-primary shadow-sm text-on-surface placeholder:text-outline-variant border-0" rows="4" placeholder="Briefly describe your firm's investment philosophy and vision...">{{ fp.description or '' if fp else '' }}</textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Investment Preferences -->
+    <section>
+      <div class="flex items-center gap-4 mb-8">
+        <div class="h-[2px] flex-1 bg-surface-container-highest"></div>
+        <h2 class="text-xs font-bold uppercase tracking-widest text-outline">02. Investment Preferences</h2>
+        <div class="h-[2px] flex-1 bg-surface-container-highest"></div>
+      </div>
+      <div class="space-y-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div class="bg-surface-container-low p-6 rounded-xl">
+            <label class="block text-sm font-semibold text-primary mb-4">Capital Range</label>
+            <div class="flex items-center gap-4">
+              <div class="relative flex-1">
+                <span class="absolute left-3 top-3 text-outline text-sm">$</span>
+                <input type="number" name="min_investment" class="w-full pl-7 pr-4 py-3 bg-surface-container-lowest rounded-md focus:ring-2 focus:ring-primary shadow-sm border-0" placeholder="Min" min="0" step="1" value="{{ fp.min_investment or '' if fp else '' }}">
+              </div>
+              <div class="text-outline-variant font-bold">→</div>
+              <div class="relative flex-1">
+                <span class="absolute left-3 top-3 text-outline text-sm">$</span>
+                <input type="number" name="max_investment" class="w-full pl-7 pr-4 py-3 bg-surface-container-lowest rounded-md focus:ring-2 focus:ring-primary shadow-sm border-0" placeholder="Max" min="0" step="1" value="{{ fp.max_investment or '' if fp else '' }}">
+              </div>
+            </div>
+          </div>
+          <div class="bg-surface-container-low p-6 rounded-xl flex flex-col justify-center items-center text-center">
+            <span class="material-symbols-outlined text-secondary text-4xl mb-2">account_balance</span>
+            <p class="text-sm font-medium text-primary">Deployment Readiness</p>
+            <p class="text-xs text-on-surface-variant">Validated by LaunchPad Security Badge</p>
+          </div>
+        </div>
+        <div class="bg-surface-container-low p-8 rounded-xl">
+          <label class="block text-sm font-semibold text-primary mb-6">Investment Types Offered</label>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            {% for val, label in [('equity','Equity'),('loan','Loan'),('grant','Grant'),('convertible_note','Convertible Note'),('revenue_share','Revenue Share'),('other','Other')] %}
+            <label class="group flex items-center gap-3 p-4 bg-surface-container-lowest rounded-md cursor-pointer hover:bg-secondary/5 transition-colors">
+              <input type="checkbox" name="investment_types_offered" value="{{ val }}" class="rounded text-secondary focus:ring-secondary" {% if fp and fp.investment_types_offered and val in fp.investment_types_offered %}checked{% endif %}>
+              <span class="text-sm font-medium text-on-surface">{{ label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Sectors of Interest -->
+    <section>
+      <div class="flex items-center gap-4 mb-8">
+        <div class="h-[2px] flex-1 bg-surface-container-highest"></div>
+        <h2 class="text-xs font-bold uppercase tracking-widest text-outline">03. Sectors of Interest</h2>
+        <div class="h-[2px] flex-1 bg-surface-container-highest"></div>
+      </div>
+      <div class="bg-surface-container-low p-8 rounded-xl">
+        {% if sectors %}
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+          {% for s in sectors %}
+          <label class="flex items-center gap-3 p-3 bg-surface-container-lowest rounded-md cursor-pointer hover:bg-secondary/5 transition-colors">
+            <input type="checkbox" name="sectors_of_interest" value="{{ s.id }}" class="rounded text-secondary focus:ring-secondary" {% if fp and fp.sectors_of_interest and s.id in fp.sectors_of_interest %}checked{% endif %}>
+            <span class="text-sm font-medium text-on-surface">{{ s.name }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="flex flex-col items-center justify-center py-12 text-center">
+          <div class="p-4 bg-surface-container rounded-full mb-4">
+            <span class="material-symbols-outlined text-primary text-3xl">category</span>
+          </div>
+          <p class="text-on-surface-variant">No sectors available.</p>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- Section 4: Location & Contact -->
+    <section>
+      <div class="flex items-center gap-4 mb-8">
+        <div class="h-[2px] flex-1 bg-surface-container-highest"></div>
+        <h2 class="text-xs font-bold uppercase tracking-widest text-outline">04. Location &amp; Contact</h2>
+        <div class="h-[2px] flex-1 bg-surface-container-highest"></div>
+      </div>
+      <div class="bg-surface-container-low p-8 rounded-xl space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <label class="block text-sm font-semibold text-primary mb-2">City</label>
+            <input type="text" name="location_city" class="w-full bg-surface-container-lowest rounded-md px-4 py-3 focus:ring-2 focus:ring-primary shadow-sm text-on-surface border-0" value="{{ fp.location_city or '' if fp else '' }}">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-primary mb-2">State / Province</label>
+            <input type="text" name="location_state" class="w-full bg-surface-container-lowest rounded-md px-4 py-3 focus:ring-2 focus:ring-primary shadow-sm text-on-surface border-0" value="{{ fp.location_state or '' if fp else '' }}">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-primary mb-2">Country</label>
+            <input type="text" name="location_country" class="w-full bg-surface-container-lowest rounded-md px-4 py-3 focus:ring-2 focus:ring-primary shadow-sm text-on-surface border-0" value="{{ fp.location_country or '' if fp else '' }}">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm font-semibold text-primary mb-2">Website URL</label>
+            <input type="url" name="website_url" class="w-full bg-surface-container-lowest rounded-md px-4 py-3 focus:ring-2 focus:ring-primary shadow-sm text-on-surface border-0" value="{{ fp.website_url or '' if fp else '' }}" placeholder="https://...">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-primary mb-2">Contact Email</label>
+            <input type="email" name="contact_email" class="w-full bg-surface-container-lowest rounded-md px-4 py-3 focus:ring-2 focus:ring-primary shadow-sm text-on-surface border-0" value="{{ fp.contact_email or '' if fp else '' }}" placeholder="investor@firm.com">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Visibility -->
+    <section>
+      <div class="flex items-center gap-4 mb-8">
+        <div class="h-[2px] flex-1 bg-surface-container-highest"></div>
+        <h2 class="text-xs font-bold uppercase tracking-widest text-outline">05. Visibility</h2>
+        <div class="h-[2px] flex-1 bg-surface-container-highest"></div>
+      </div>
+      <div class="bg-surface-container-low p-6 rounded-xl">
+        <label class="flex items-center gap-4 cursor-pointer">
+          <input type="checkbox" name="is_public" value="1" class="rounded text-secondary focus:ring-secondary w-5 h-5" {% if not fp or fp.is_public %}checked{% endif %}>
+          <div>
+            <p class="text-sm font-semibold text-primary">Make my investment profile publicly visible to businesses</p>
+            <p class="text-xs text-on-surface-variant mt-0.5">Businesses will be able to see your investment preferences and contact information.</p>
+          </div>
+        </label>
+      </div>
+    </section>
+
+    <!-- Actions -->
+    <footer class="flex items-center justify-between pt-8 border-t border-surface-container-highest">
+      <a href="{{ url_for('funder.dashboard') }}" class="text-outline font-semibold hover:text-primary transition-colors">Discard Changes</a>
+      <div class="flex gap-4">
+        <button type="submit" class="bg-primary text-white px-8 py-3 rounded-md font-bold shadow-lg shadow-primary/20 active:scale-95 transition-all">
+          Save Profile
+        </button>
+      </div>
+    </footer>
+
+  </form>
+
+</main>
+
+{% endblock %}

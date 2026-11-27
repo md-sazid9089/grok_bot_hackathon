@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Sector News — {{ biz.name if biz else 'LaunchPad' }}{% endblock %}
+
+{% block body %}
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface flex flex-col py-6 px-4 z-50 overflow-y-auto" style="border-right: 1px solid #eceef0;">
+  <div class="mb-10 px-2">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary">
+        <span class="material-symbols-outlined">store</span>
+      </div>
+      <div>
+        <h2 class="font-bold text-primary leading-tight" style="font-family:'Manrope',sans-serif;">Businesses</h2>
+        <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Management Portal</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1 text-sm">
+    <a href="{{ url_for('businesses.list_businesses') }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg">
+      <span class="material-symbols-outlined">domain</span> Entity Management
+    </a>
+    <a href="{{ url_for('businesses.create') }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg">
+      <span class="material-symbols-outlined">add_business</span> Create New Entity
+    </a>
+    <a href="{{ url_for('businesses.news') }}" class="flex items-center gap-3 bg-white text-primary rounded-lg px-4 py-3 shadow-sm font-semibold">
+      <span class="material-symbols-outlined">newspaper</span> Sector News
+    </a>
+    {% if biz %}
+    <a href="{{ url_for('businesses.info', business_id=biz.id) }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg">
+      <span class="material-symbols-outlined">info</span> Business Information
+    </a>
+    {% endif %}
+  </nav>
+  <div class="mt-auto pt-6 border-t border-slate-100 space-y-1">
+    <a href="{{ url_for('home.dashboard') }}" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-primary transition-colors rounded-lg text-sm">
+      <span class="material-symbols-outlined text-xl">home</span> Dashboard
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}" style="margin:0;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-error transition-colors w-full text-left text-sm rounded-lg">
+        <span class="material-symbols-outlined text-xl">logout</span> Sign Out
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="ml-64 min-h-screen bg-surface">
+  <!-- Topnav -->
+  <header class="w-full sticky top-0 z-40 bg-white/80 backdrop-blur-xl px-8 h-16 flex justify-between items-center" style="border-bottom: 1px solid #eceef0;">
+    <span class="font-bold text-primary" style="font-family:'Manrope',sans-serif;">Sector News</span>
+    <div class="flex items-center gap-3">
+      <a href="{{ url_for('profile.view') }}"><span class="material-symbols-outlined text-slate-400 hover:text-primary cursor-pointer transition-colors">account_circle</span></a>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto p-10">
+    <!-- Page Header -->
+    <div class="flex justify-between items-end mb-12">
+      <div class="max-w-2xl">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="px-3 py-1 bg-secondary-container text-on-secondary-container rounded-full text-[10px] font-bold tracking-widest uppercase">Live Updates</span>
+          <div class="w-2 h-2 rounded-full bg-secondary"></div>
+        </div>
+        <h1 class="text-5xl font-extrabold tracking-tight text-primary mb-4 leading-tight" style="font-family:'Manrope',sans-serif;">Sector News</h1>
+        <p class="text-on-surface-variant text-lg leading-relaxed max-w-xl">
+          Curated financial intelligence and market shifts impacting
+          {% if biz %}<strong class="text-primary">{{ biz.name }}</strong>{% else %}your business ecosystem{% endif %}.
+        </p>
+        {% if last_refresh %}
+        <p class="text-xs text-slate-400 mt-3">Last updated: {{ last_refresh.strftime('%B %d, %Y at %I:%M %p') }}</p>
+        {% endif %}
+      </div>
+      <form method="POST" action="{{ url_for('businesses.news_refresh') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="flex items-center gap-2 px-6 py-3 bg-surface-container-low text-primary font-bold rounded-md hover:bg-surface-container-high transition-all active:scale-95">
+          <span class="material-symbols-outlined text-xl">refresh</span> Refresh News
+        </button>
+      </form>
+    </div>
+
+    {% if articles %}
+    <div class="grid grid-cols-12 gap-8">
+      <!-- Featured Article -->
+      {% set featured = articles[0] %}
+      <article class="col-span-12 lg:col-span-8 group">
+        <div class="bg-surface-container-lowest rounded-xl overflow-hidden flex flex-col md:flex-row h-full hover:shadow-lg transition-shadow">
+          <div class="md:w-1/2 bg-gradient-to-br from-primary-container to-tertiary-container min-h-52 flex items-center justify-center">
+            <span class="material-symbols-outlined text-6xl text-white/30">newspaper</span>
+          </div>
+          <div class="md:w-1/2 p-10 flex flex-col justify-between">
+            <div>
+              <span class="text-xs font-bold text-secondary tracking-widest uppercase mb-3 block">{{ featured.source_name or 'Market Report' }}</span>
+              <h3 class="text-2xl font-bold text-primary mb-4 leading-snug" style="font-family:'Manrope',sans-serif;">{{ featured.headline }}</h3>
+              <p class="text-on-surface-variant mb-6 leading-relaxed text-sm">{{ featured.summary or '' }}</p>
+            </div>
+            <div class="flex items-center justify-between border-t border-surface-container pt-6">
+              <div class="flex items-center gap-3">
+                <span class="text-sm font-semibold text-primary">{{ featured.source_name or 'News' }}</span>
+                {% if featured.published_at %}
+                <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+                <span class="text-sm text-on-surface-variant">{{ featured.published_at.strftime('%b %d') }}</span>
+                {% endif %}
+              </div>
+              {% if featured.article_url %}
+              <a href="{{ featured.article_url }}" target="_blank" rel="noopener" class="flex items-center gap-1 text-primary font-bold hover:underline text-sm">
+                Open Article <span class="material-symbols-outlined text-lg">arrow_forward</span>
+              </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Market Pulse Sidebar -->
+      <div class="col-span-12 lg:col-span-4">
+        <div class="bg-primary text-on-primary p-8 rounded-xl relative overflow-hidden">
+          <div class="absolute top-0 right-0 p-4 opacity-10">
+            <span class="material-symbols-outlined text-8xl" style="font-variation-settings:'FILL' 1;">trending_up</span>
+          </div>
+          <h4 class="text-base font-bold mb-6 relative z-10" style="font-family:'Manrope',sans-serif;">Market Pulse</h4>
+          <div class="space-y-5 relative z-10">
+            {% for article in articles[1:4] %}
+            <div class="flex items-start gap-4">
+              <span class="text-secondary-container font-black text-xl leading-none">{{ '%02d' % loop.index }}</span>
+              <div>
+                <p class="font-bold text-sm leading-snug">{{ article.headline[:80] }}{% if article.headline|length > 80 %}…{% endif %}</p>
+                {% if article.published_at %}
+                <p class="text-[10px] text-on-primary-container mt-1 opacity-70">{{ article.published_at.strftime('%b %d') }}</p>
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Article Cards -->
+      {% if articles|length > 4 %}
+      <div class="col-span-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-2">
+        {% for article in articles[4:] %}
+        <div class="bg-surface-container-low p-8 rounded-xl flex flex-col justify-between hover:bg-surface-container-highest transition-colors">
+          <div>
+            <div class="flex justify-between items-start mb-5">
+              <div class="w-11 h-11 bg-white rounded-lg flex items-center justify-center shadow-sm">
+                <span class="material-symbols-outlined text-primary">article</span>
+              </div>
+              <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-tighter">{{ article.source_name or 'News' }}</span>
+            </div>
+            <h4 class="text-lg font-bold text-primary mb-3 leading-tight" style="font-family:'Manrope',sans-serif;">{{ article.headline }}</h4>
+            <p class="text-on-surface-variant text-sm mb-6 leading-relaxed">{{ article.summary or '' }}</p>
+          </div>
+          <div class="items-center justify-between flex">
+            <span class="text-xs font-semibold text-primary">{{ article.source_name or '' }}</span>
+            {% if article.article_url %}
+            <a href="{{ article.article_url }}" target="_blank" rel="noopener" class="px-4 py-2 border border-outline-variant text-primary text-xs font-bold rounded hover:bg-white transition-all">Open Article</a>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    {% else %}
+    <div class="text-center py-24">
+      <div class="w-20 h-20 bg-surface-container rounded-full flex items-center justify-center mx-auto mb-6">
+        <span class="material-symbols-outlined text-4xl text-slate-400">newspaper</span>
+      </div>
+      <h2 class="text-2xl font-bold text-primary mb-3" style="font-family:'Manrope',sans-serif;">No news yet</h2>
+      <p class="text-on-surface-variant mb-8">{% if biz %}News for {{ biz.name }} will appear here. {% endif %}Click Refresh News to load the latest articles.</p>
+      <form method="POST" action="{{ url_for('businesses.news_refresh') }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="bg-primary text-on-primary px-8 py-4 rounded-md font-bold hover:opacity-90 transition-all inline-flex items-center gap-2">
+          <span class="material-symbols-outlined">refresh</span> Load News
+        </button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

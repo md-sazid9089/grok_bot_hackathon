@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}Logo Generator — {{ biz.name }}{% endblock %}
+
+{% block body %}
+
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface flex flex-col py-6 px-4 z-50 overflow-y-auto" style="border-right: 1px solid #eceef0;">
+  <div class="mb-10 px-2">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary">
+        <span class="material-symbols-outlined">auto_awesome</span>
+      </div>
+      <div>
+        <h2 class="font-bold text-primary leading-tight" style="font-family:'Manrope',sans-serif;">Branding</h2>
+        <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Creative Suite</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1 text-sm">
+    <a class="flex items-center gap-3 bg-white text-primary rounded-lg px-4 py-3 shadow-sm font-semibold" href="{{ url_for('branding.logo') }}">
+      <span class="material-symbols-outlined">brush</span>
+      Visual Logo Design
+    </a>
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('branding.naming') }}">
+      <span class="material-symbols-outlined">badge</span>
+      Entity Naming
+    </a>
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('branding.advertising') }}">
+      <span class="material-symbols-outlined">campaign</span>
+      Advertising Tools
+    </a>
+  </nav>
+  <div class="mt-auto pt-6 border-t border-slate-100 space-y-1">
+    <a href="{{ url_for('home.dashboard') }}" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-primary transition-colors rounded-lg text-sm">
+      <span class="material-symbols-outlined text-xl">home</span> Dashboard
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-error transition-colors w-full text-left text-sm rounded-lg">
+        <span class="material-symbols-outlined text-xl">logout</span> Sign Out
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Main Workspace -->
+<main class="ml-64 min-h-screen bg-surface flex flex-col">
+  <!-- Header -->
+  <header class="w-full sticky top-0 z-40 bg-white/80 backdrop-blur-xl px-8 h-16 flex justify-between items-center" style="border-bottom: 1px solid #eceef0;">
+    <span class="font-bold text-primary" style="font-family:'Manrope',sans-serif;">Visual Logo Design</span>
+    <div class="flex items-center gap-3">
+      <a href="{{ url_for('profile.view') }}"><span class="material-symbols-outlined text-slate-400 hover:text-primary cursor-pointer transition-colors">account_circle</span></a>
+    </div>
+  </header>
+
+  <div class="p-10 flex flex-col gap-8">
+    <header class="flex flex-col gap-2">
+      <div class="flex items-center gap-2 text-secondary font-semibold text-sm tracking-wide uppercase">
+        <span class="w-2 h-2 bg-secondary rounded-full"></span>
+        Interactive Design Lab
+      </div>
+      <h1 class="text-5xl font-['Manrope'] font-bold text-primary tracking-tight -ml-1">Logo Generator</h1>
+      <p class="text-on-surface-variant max-w-2xl text-lg font-['Inter'] leading-relaxed">
+        Harness the power of architectural precision and algorithmic creativity to build an immutable brand identity for {{ biz.name }}.
+      </p>
+    </header>
+
+    <div class="grid grid-cols-12 gap-10 items-start">
+
+      <!-- Left Configuration Panel -->
+      <section class="col-span-12 lg:col-span-4 flex flex-col gap-8">
+        <div class="bg-surface-container-low rounded-xl p-8 flex flex-col gap-6 shadow-[0px_20px_40px_rgba(25,28,30,0.06)]">
+          <h2 class="text-xl font-['Manrope'] font-semibold text-primary">Configuration</h2>
+          <form method="POST" action="{{ url_for('branding.logo_generate') }}" id="logo-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="flex flex-col gap-6">
+              <!-- Style Dropdown -->
+              <div class="flex flex-col gap-2">
+                <label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest" for="style-select">Brand Style</label>
+                <div class="relative">
+                  <select name="style" id="style-select" class="w-full bg-surface-container-highest border-none rounded-md p-4 text-on-surface font-medium appearance-none [background-image:none] focus:ring-2 focus:ring-primary/20 outline-none transition-all font-['Inter']">
+                    {% for key, label in styles.items() %}
+                    <option value="{{ key }}" {% if logo and logo.style == key %}selected{% elif not logo and key == 'badge' %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                  <span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-outline">expand_more</span>
+                </div>
+                <p class="text-xs text-on-surface-variant min-h-[1.2em] font-['Inter']" id="style-hint"></p>
+              </div>
+              <!-- Color Pickers -->
+              <div class="flex flex-col gap-4">
+                <label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest">Color Palette</label>
+                <div class="grid grid-cols-3 gap-3">
+                  <div class="flex flex-col items-center gap-2">
+                    <input type="color" name="color_primary" id="cp" class="w-12 h-12 rounded-lg border-2 border-outline-variant cursor-pointer p-0" value="{{ logo.palette_primary if logo and logo.palette_primary else default_palette[0] }}"/>
+                    <span class="text-xs text-on-surface-variant">Primary</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-2">
+                    <input type="color" name="color_accent" id="ca" class="w-12 h-12 rounded-lg border-2 border-outline-variant cursor-pointer p-0" value="{{ logo.palette_accent if logo and logo.palette_accent else default_palette[1] }}"/>
+                    <span class="text-xs text-on-surface-variant">Accent</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-2">
+                    <input type="color" name="color_bg" id="cb" class="w-12 h-12 rounded-lg border-2 border-outline-variant cursor-pointer p-0" value="{{ logo.palette_bg if logo and logo.palette_bg else default_palette[2] }}"/>
+                    <span class="text-xs text-on-surface-variant">Background</span>
+                  </div>
+                </div>
+                <button type="button" class="text-xs text-primary font-semibold hover:underline text-left" id="reset-colors"
+                        data-p="{{ default_palette[0] }}" data-a="{{ default_palette[1] }}" data-b="{{ default_palette[2] }}">
+                  Reset to sector defaults
+                </button>
+              </div>
+              <button type="submit" class="w-full py-3 bg-primary text-on-primary rounded-md font-bold hover:opacity-90 transition-all">
+                {{ 'Regenerate Logo' if logo else 'Generate Logo' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Right Preview Panel -->
+      <section class="col-span-12 lg:col-span-8">
+        {% if logo and logo.file_url %}
+        <div class="bg-surface-container-lowest rounded-xl p-8 shadow-[0px_20px_40px_rgba(25,28,30,0.06)]">
+          <div class="flex flex-col md:flex-row gap-8">
+            <div class="flex-1 bg-surface-container-low rounded-xl p-8 flex items-center justify-center min-h-64">
+              <img src="{{ logo.file_url }}" alt="{{ biz.name }} logo" class="max-h-64 object-contain"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+              <div style="display:none;" class="flex-col items-center justify-center text-center text-on-surface-variant p-8">
+                <span class="material-symbols-outlined text-4xl mb-2 text-outline">broken_image</span>
+                <p class="text-sm">Image unavailable — try regenerating</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-4 min-w-[200px]">
+              <h3 class="font-['Manrope'] font-bold text-primary text-xl">Logo Details</h3>
+              <div class="space-y-3">
+                <div>
+                  <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-tight">Style</span>
+                  <span class="font-medium text-on-surface font-['Inter']">{{ styles.get(logo.style, logo.style) if logo.style else 'Badge' }}</span>
+                </div>
+                {% if logo.keyword %}
+                <div>
+                  <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-tight">Keyword</span>
+                  <span class="font-medium text-on-surface font-['Inter']">{{ logo.keyword }}</span>
+                </div>
+                {% endif %}
+                {% if logo.palette_primary %}
+                <div>
+                  <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-tight mb-1">Colors</span>
+                  <div class="flex gap-2">
+                    <span class="w-6 h-6 rounded-full border border-outline-variant/30" style="background:{{ logo.palette_primary }}"></span>
+                    <span class="w-6 h-6 rounded-full border border-outline-variant/30" style="background:{{ logo.palette_accent }}"></span>
+                    <span class="w-6 h-6 rounded-full border border-outline-variant/30" style="background:{{ logo.palette_bg }}"></span>
+                  </div>
+                </div>
+                {% endif %}
+                {% if logo.created_at %}
+                <div>
+                  <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-tight">Generated</span>
+                  <span class="text-sm text-on-surface-variant font-['Inter']">{{ logo.created_at.strftime('%b %d, %Y') }}</span>
+                </div>
+                {% endif %}
+              </div>
+              <div class="flex flex-col gap-2 mt-4">
+                <a href="{{ url_for('branding.logo_download') }}" class="flex items-center justify-center gap-2 px-6 py-3 border-2 border-primary text-primary rounded-md font-bold text-sm hover:bg-primary hover:text-on-primary transition-all">
+                  <span class="material-symbols-outlined text-sm">download</span>
+                  Download PNG
+                </a>
+                <button type="submit" form="logo-form" class="flex items-center justify-center gap-2 px-6 py-3 bg-secondary text-on-secondary rounded-md font-bold text-sm hover:opacity-90 transition-all">
+                  <span class="material-symbols-outlined text-sm">refresh</span>
+                  Regenerate
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="flex flex-col items-center justify-center py-24 text-center bg-surface-container-lowest rounded-xl border border-outline-variant/15">
+          <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mb-6">
+            <span class="material-symbols-outlined text-4xl text-outline">brush</span>
+          </div>
+          <h2 class="text-2xl font-bold text-primary mb-3 font-['Manrope']">No Logo Yet</h2>
+          <p class="text-on-surface-variant max-w-md font-['Inter']">
+            Pick a style and colors, then click Generate.
+            {% if not biz.description %}<br><span class="text-[#856404]">Tip: fill in your business description for better results.</span>{% endif %}
+          </p>
+        </div>
+        {% endif %}
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<script>
+const STYLE_HINTS = {
+  wordmark:      'Business name as the hero — bold typography with accent underline.',
+  badge:         'Solid badge shape with a silhouette icon and name inside.',
+  icon_name:     'Silhouette on top, name below — clean and minimal.',
+  lettermark:    'Giant initials with a subtle ring — great for short names.',
+  monogram:      'Two overlapping initials in complementary colors.',
+  kinetic:       'Text at an angle with speed lines — energy and momentum.',
+  fractured:     'Icon split by diagonal shards — transformation and resilience.',
+  echo_monogram: 'Initials layered in fading echoes — depth and legacy.',
+  inverted_seal: 'Dark circle seal with name cut out as negative space.',
+  morphing:      'Two abstract shapes blending into one — fusion and duality.',
+  glitch:        'Chromatic aberration text layers — futuristic and cyber.',
+  symbiosis:     'Two overlapping circles merging — partnership and harmony.',
+  wireframe:     'Outline-only initials with perspective lines — technical precision.',
+  shadow_badge:  'Badge casting layered echoing shadows — depth and dimension.',
+  origami:       'Geometric folded-paper triangles — architectural and crisp.',
+};
+const select = document.getElementById('style-select');
+const hint   = document.getElementById('style-hint');
+function updateHint() { hint.textContent = STYLE_HINTS[select.value] || ''; }
+select.addEventListener('change', updateHint);
+updateHint();
+
+document.getElementById('reset-colors').addEventListener('click', function () {
+  document.getElementById('cp').value = this.dataset.p;
+  document.getElementById('ca').value = this.dataset.a;
+  document.getElementById('cb').value = this.dataset.b;
+});
+</script>
+{% endblock %}

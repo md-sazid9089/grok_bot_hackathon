@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Boost Activated - LaunchPad{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-surface flex items-center justify-center px-6 py-10">
+  <div class="w-full max-w-md bg-white rounded-2xl border border-outline-variant/40 p-8 shadow-sm text-center">
+    <div class="w-14 h-14 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto">
+      <span class="material-symbols-outlined text-3xl">rocket_launch</span>
+    </div>
+    <h1 class="text-2xl font-extrabold text-primary mt-4">Boost Activated</h1>
+    {% if biz and biz.boosted_until %}
+    <p class="text-sm text-slate-500 mt-3">
+      <strong>{{ biz.name }}</strong> will appear at the top of investor discovery until
+      <strong>{{ biz.boosted_until.strftime('%B %d, %Y') }}</strong>.
+    </p>
+    {% endif %}
+    <a href="{{ url_for('businesses.list_businesses') }}" class="mt-6 inline-flex items-center justify-center w-full px-4 py-2.5 rounded-md bg-primary text-on-primary text-sm font-semibold hover:opacity-90">
+      Back to My Businesses
+    </a>
+  </div>
+</div>
+{% endblock %}

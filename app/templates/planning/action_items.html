@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}Action Items — {{ biz.name }}{% endblock %}
+
+{% block body %}
+
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface flex flex-col py-6 px-4 z-50 overflow-y-auto" style="border-right: 1px solid #eceef0;">
+  <div class="mb-10 px-2">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary">
+        <span class="material-symbols-outlined">architecture</span>
+      </div>
+      <div>
+        <h2 class="font-bold text-primary leading-tight" style="font-family:'Manrope',sans-serif;">Planning</h2>
+        <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Strategy Module</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1 text-sm">
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('planning.swot') }}">
+      <span class="material-symbols-outlined">analytics</span>
+      SWOT Analysis
+    </a>
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('planning.risk') }}">
+      <span class="material-symbols-outlined">security</span>
+      Risk Matrix
+    </a>
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('planning.investment') }}">
+      <span class="material-symbols-outlined">trending_up</span>
+      Investment Opportunities
+    </a>
+    <a class="flex items-center gap-3 bg-white text-primary rounded-lg px-4 py-3 shadow-sm font-semibold" href="{{ url_for('planning.action_items') }}">
+      <span class="material-symbols-outlined">map</span>
+      Action Roadmap
+    </a>
+  </nav>
+  <div class="mt-auto pt-6 border-t border-slate-100 space-y-1">
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-primary transition-colors rounded-lg text-sm" href="{{ url_for('home.dashboard') }}">
+      <span class="material-symbols-outlined text-xl">home</span>
+      Dashboard
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-error transition-colors w-full text-left text-sm rounded-lg">
+        <span class="material-symbols-outlined text-xl">logout</span>
+        Sign Out
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="ml-[266px] mt-[10px] mr-[10px] mb-[10px] min-h-[calc(100vh-20px)] bg-surface rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+  <!-- Header with action button -->
+  <header class="w-full sticky top-0 z-40 bg-white/80 backdrop-blur-xl px-8 h-16 flex justify-between items-center" style="border-bottom: 1px solid #eceef0;">
+    <span class="font-bold text-primary" style="font-family:'Manrope',sans-serif;">Action Roadmap</span>
+    <div class="flex items-center gap-3">
+      <form method="POST" action="{{ url_for('planning.action_items_generate') }}" style="margin:0;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md text-sm font-semibold hover:opacity-90 transition-all active:scale-95">
+          <span class="material-symbols-outlined text-sm">bolt</span>
+          {% if items.pre_launch or items.growth %}Generate New Batch{% else %}Generate Action Plan{% endif %}
+        </button>
+      </form>
+      <a href="{{ url_for('profile.view') }}"><span class="material-symbols-outlined text-slate-400 hover:text-primary cursor-pointer transition-colors">account_circle</span></a>
+    </div>
+  </header>
+
+  <header class="mb-10 max-w-4xl">
+    <div class="flex items-center gap-2 text-secondary font-semibold mb-2">
+      <span class="w-2 h-2 rounded-full bg-secondary"></span>
+      <span class="text-xs tracking-widest uppercase">Strategic Planning</span>
+    </div>
+    <h1 class="text-4xl font-extrabold text-primary tracking-tight mb-4 font-['Manrope']">Action Roadmap</h1>
+    <p class="text-lg text-on-surface-variant font-['Inter'] leading-relaxed max-w-2xl">
+      {{ biz.name }} — A 12-item action plan split across pre-launch and growth phases.
+    </p>
+  </header>
+
+  {% set pre = items.pre_launch or [] %}
+  {% set growth = items.growth or [] %}
+  {% set total_count = pre|length + growth|length %}
+  {% set done_count = (pre|selectattr('is_completed')|list|length) + (growth|selectattr('is_completed')|list|length) %}
+  {% set open_count = total_count - done_count %}
+
+  {% if total_count > 0 %}
+
+  <!-- Stats -->
+  <div class="grid grid-cols-3 gap-4 mb-10 max-w-lg">
+    <div class="bg-surface-container-lowest rounded-xl p-5 editorial-shadow text-center">
+      <span class="text-3xl font-extrabold text-primary">{{ total_count }}</span>
+      <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant mt-1">Total</p>
+    </div>
+    <div class="bg-surface-container-lowest rounded-xl p-5 editorial-shadow text-center">
+      <span class="text-3xl font-extrabold text-primary">{{ open_count }}</span>
+      <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant mt-1">Open</p>
+    </div>
+    <div class="bg-surface-container-lowest rounded-xl p-5 editorial-shadow text-center border-b-2 border-secondary">
+      <span class="text-3xl font-extrabold text-secondary">{{ done_count }}</span>
+      <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant mt-1">Done</p>
+    </div>
+  </div>
+
+  <!-- Action Board -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8" data-csrf-token="{{ csrf_token() }}">
+    {% for phase_key, phase_title, phase_items in [
+      ('pre_launch', 'Pre-Launch', pre),
+      ('growth', 'Growth', growth),
+    ] %}
+    {% set pending = phase_items|rejectattr('is_completed')|list %}
+    {% set completed = phase_items|selectattr('is_completed')|list %}
+
+    <section class="bg-surface-container-low rounded-xl p-1">
+      <div class="bg-surface-container-lowest rounded-xl p-6 h-full">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-xl font-bold text-primary font-['Manrope']">{{ phase_title }}</h2>
+          <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-full bg-primary/10 text-primary">
+            {{ pending|length }} open · {{ completed|length }} done
+          </span>
+        </div>
+
+        <!-- Open Items -->
+        <div class="mb-6">
+          <h3 class="text-xs font-bold uppercase tracking-widest text-on-surface-variant mb-3">Open</h3>
+          {% if pending %}
+          <div class="space-y-3 action-list">
+            {% for item in pending %}
+            <article class="action-item group bg-surface-container-low rounded-xl p-4 hover:bg-surface-container transition-colors" data-item-id="{{ item.id }}">
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input type="checkbox"
+                       class="action-item__check mt-1 w-4 h-4 rounded text-secondary focus:ring-secondary border-0 flex-shrink-0"
+                       data-toggle-url="{{ url_for('planning.action_item_toggle', item_id=item.id) }}">
+                <div class="flex-1 min-w-0">
+                  <span class="text-sm font-semibold text-primary block font-['Inter']">{{ item.title }}</span>
+                  {% if item.description %}
+                  <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">{{ item.description }}</p>
+                  {% endif %}
+                  <div class="flex items-center gap-2 mt-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full
+                      {% if item.priority <= 2 %}bg-error/10 text-error{% elif item.priority <= 3 %}bg-amber-500/10 text-amber-700{% else %}bg-surface-container text-on-surface-variant{% endif %}">
+                      P{{ item.priority }}
+                    </span>
+                    <span class="text-[10px] text-on-surface-variant">Batch {{ item.generation_batch }}</span>
+                  </div>
+                </div>
+              </label>
+            </article>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="text-sm text-on-surface-variant py-4 text-center">All items in this phase are complete.</p>
+          {% endif %}
+        </div>
+
+        <!-- Completed Items -->
+        {% if completed %}
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-widest text-on-surface-variant mb-3">Completed</h3>
+          <div class="space-y-3 action-list">
+            {% for item in completed %}
+            <article class="action-item group bg-surface-container-low rounded-xl p-4 opacity-60" data-item-id="{{ item.id }}">
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input type="checkbox"
+                       class="action-item__check mt-1 w-4 h-4 rounded text-secondary focus:ring-secondary border-0 flex-shrink-0"
+                       checked
+                       data-toggle-url="{{ url_for('planning.action_item_toggle', item_id=item.id) }}">
+                <div class="flex-1 min-w-0">
+                  <span class="text-sm font-semibold text-on-surface-variant line-through block font-['Inter']">{{ item.title }}</span>
+                  <div class="flex items-center gap-2 mt-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-secondary/10 text-secondary">Done</span>
+                    <span class="text-[10px] text-on-surface-variant">P{{ item.priority }}</span>
+                  </div>
+                </div>
+              </label>
+            </article>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <!-- Empty State -->
+  <div class="flex flex-col items-center justify-center py-24 text-center max-w-lg mx-auto">
+    <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mb-6">
+      <span class="material-symbols-outlined text-4xl text-outline">map</span>
+    </div>
+    <h2 class="text-2xl font-bold text-primary mb-3 font-['Manrope']">No Action Plan Yet</h2>
+    <p class="text-on-surface-variant mb-8 font-['Inter']">Generate a 12-item action plan split across pre-launch and growth phases.</p>
+    <form method="POST" action="{{ url_for('planning.action_items_generate') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="flex items-center gap-2 bg-primary text-white px-8 py-4 rounded-md font-bold text-sm shadow-md hover:opacity-90 transition-all">
+        <span class="material-symbols-outlined">bolt</span>
+        Generate Action Plan
+      </button>
+    </form>
+  </div>
+  {% endif %}
+
+</main>
+
+<script src="{{ url_for('static', filename='js/action_items.js') }}"></script>
+{% endblock %}

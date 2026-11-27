@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Welcome to LaunchPad{% endblock %}
+
+{% block body %}
+
+  <!-- Top Bar -->
+  <header class="w-full h-16 flex items-center justify-between px-8 bg-primary text-on-primary">
+    <div class="text-xl font-bold tracking-tighter font-['Manrope']">LaunchPad</div>
+    <span class="text-xs font-semibold text-slate-400 uppercase tracking-widest">Account Setup</span>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 flex flex-col items-center justify-center px-4 py-16">
+
+    <!-- Header -->
+    <div class="text-center mb-12 max-w-xl">
+      <div class="flex items-center justify-center gap-2 text-secondary font-semibold mb-4">
+        <span class="w-2 h-2 rounded-full bg-secondary"></span>
+        <span class="text-xs tracking-widest uppercase">Step 1 of 1</span>
+      </div>
+      <h1 class="text-4xl font-extrabold text-primary tracking-tight mb-4 font-['Manrope']">
+        Welcome, {{ current_user.first_name }}!
+      </h1>
+      <p class="text-lg text-on-surface-variant leading-relaxed">
+        How will you use LaunchPad? Choose the role that best describes you.
+      </p>
+    </div>
+
+    <!-- Role Selection Form -->
+    <form method="POST" action="{{ url_for('auth.onboarding') }}" class="w-full max-w-lg">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="flex flex-col gap-4 mb-8">
+
+        <!-- Business Owner Option -->
+        <label class="cursor-pointer" onclick="selectRole('business')">
+          <input type="radio" name="account_type" value="business" class="sr-only" checked>
+          <div id="card-business"
+               class="role-card p-6 rounded-xl bg-surface-container-lowest editorial-shadow flex items-center gap-5 transition-all duration-200 ring-2 ring-primary">
+            <div class="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <span class="material-symbols-outlined text-primary text-2xl">rocket_launch</span>
+            </div>
+            <div>
+              <div class="font-bold text-lg text-primary font-['Manrope']">Business Owner / Entrepreneur</div>
+              <div class="text-sm text-on-surface-variant mt-1 leading-relaxed">
+                Build a business plan, create branding, research your market, and find funding.
+              </div>
+            </div>
+            <div id="check-business" class="ml-auto flex-shrink-0 w-6 h-6 rounded-full bg-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-on-primary text-sm">check</span>
+            </div>
+          </div>
+        </label>
+
+        <!-- Investor Option -->
+        <label class="cursor-pointer" onclick="selectRole('funder')">
+          <input type="radio" name="account_type" value="funder" class="sr-only">
+          <div id="card-funder"
+               class="role-card p-6 rounded-xl bg-surface-container-lowest editorial-shadow flex items-center gap-5 transition-all duration-200 ring-2 ring-transparent">
+            <div class="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <span class="material-symbols-outlined text-primary text-2xl">account_balance_wallet</span>
+            </div>
+            <div>
+              <div class="font-bold text-lg text-primary font-['Manrope']">Investor / Funder</div>
+              <div class="text-sm text-on-surface-variant mt-1 leading-relaxed">
+                Discover promising businesses, review their plans, and connect with entrepreneurs.
+              </div>
+            </div>
+            <div id="check-funder" class="ml-auto flex-shrink-0 w-6 h-6 rounded-full bg-surface-container hidden items-center justify-center">
+              <span class="material-symbols-outlined text-on-primary text-sm">check</span>
+            </div>
+          </div>
+        </label>
+
+      </div>
+
+      <button type="submit"
+              class="w-full flex items-center justify-center gap-2 bg-primary text-on-primary py-4 rounded-md font-bold text-sm hover:opacity-90 transition-all active:scale-95 shadow-md">
+        <span class="material-symbols-outlined">arrow_forward</span>
+        Continue to LaunchPad
+      </button>
+    </form>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="text-center py-6 text-[10px] text-slate-400 uppercase tracking-widest font-semibold">
+    LaunchPad &copy; 2026
+  </footer>
+
+  <script>
+    function selectRole(type) {
+      const radio = document.querySelector(`input[value="${type}"]`);
+      if (radio) radio.checked = true;
+
+      ['business', 'funder'].forEach(t => {
+        const card = document.getElementById('card-' + t);
+        const check = document.getElementById('check-' + t);
+        if (t === type) {
+          card.classList.remove('ring-transparent');
+          card.classList.add('ring-primary');
+          check.classList.remove('hidden');
+          check.classList.add('flex');
+          check.classList.remove('bg-surface-container');
+          check.classList.add('bg-primary');
+        } else {
+          card.classList.add('ring-transparent');
+          card.classList.remove('ring-primary');
+          check.classList.add('hidden');
+          check.classList.remove('flex');
+        }
+      });
+    }
+
+    document.querySelectorAll('input[name="account_type"]').forEach(r => {
+      r.addEventListener('change', () => selectRole(r.value));
+    });
+  </script>
+
+{% endblock %}

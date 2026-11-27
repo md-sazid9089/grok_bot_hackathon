@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Pay with Solana - LaunchPad{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-surface flex items-center justify-center px-6 py-10">
+  <div class="w-full max-w-md bg-white rounded-2xl border border-outline-variant/40 p-8 shadow-sm text-center">
+    <div class="w-14 h-14 rounded-full bg-tertiary/10 text-tertiary flex items-center justify-center mx-auto"><span class="material-symbols-outlined text-3xl">payments</span></div>
+    <h1 class="text-2xl font-extrabold text-primary mt-3">Pay with Solana</h1>
+    <p class="text-sm text-slate-500 mt-2">Equity purchase - <strong>{{ neg.business.name if neg.business else '' }}</strong></p>
+    <p class="text-xl font-bold text-primary mt-4">
+      ${{ '{:,.2f}'.format(amount_usd) }}
+      <span class="text-sm font-medium text-slate-500">(about {{ info.sol_amount }} SOL)</span>
+    </p>
+
+    <div class="mt-5 flex justify-center">
+      <img src="{{ info.qr_uri }}" alt="Solana Pay QR Code" class="w-44 h-44 rounded-xl border border-outline-variant/40 bg-white p-2">
+    </div>
+
+    <a href="{{ info.pay_url }}" class="mt-5 inline-flex items-center justify-center w-full px-4 py-2.5 rounded-md bg-primary text-on-primary text-sm font-semibold hover:opacity-90">
+      Open in Phantom or Solana Wallet
+    </a>
+
+    <div class="mt-4 text-xs text-slate-500 break-all border border-outline-variant/40 rounded-lg px-3 py-2 bg-surface-container-low">
+      {{ info.pay_url }}
+    </div>
+
+    <p class="text-xs text-slate-500 mt-4">
+      Scan with a Solana Pay-compatible wallet. This page updates once the transaction confirms.
+    </p>
+
+    <div id="sol-status" class="mt-4 text-xs font-semibold px-3 py-2 rounded-full bg-surface-container-low text-slate-600">
+      Waiting for on-chain confirmation...
+    </div>
+
+    <a href="{{ url_for('negotiation.my_offers') }}" class="mt-4 inline-flex items-center justify-center w-full px-4 py-2 rounded-md border border-outline-variant/40 text-slate-600 text-sm font-semibold hover:text-primary hover:border-primary">
+      Cancel / Back to Offers
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var pollUrl = "{{ url_for('payments.solana_investment_poll', neg_id=neg.id) }}";
+  var successUrl = "{{ url_for('payments.investment_success', neg_id=neg.id) }}";
+  var statusEl = document.getElementById('sol-status');
+  var interval = null;
+
+  function poll() {
+    fetch(pollUrl)
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data.confirmed) {
+          clearInterval(interval);
+          statusEl.className = 'mt-4 text-xs font-semibold px-3 py-2 rounded-full bg-secondary/10 text-secondary';
+          statusEl.textContent = 'Payment confirmed. Redirecting...';
+          setTimeout(function () { window.location.href = successUrl; }, 1500);
+        }
+      })
+      .catch(function () {});
+  }
+
+  interval = setInterval(poll, 6000);
+  poll();
+})();
+</script>
+{% endblock %}

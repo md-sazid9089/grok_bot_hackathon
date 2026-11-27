@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% block title %}LaunchPad — Fueling Growth, Connecting Capital{% endblock %}
+
+{% block body %}
+<!-- TopNavBar -->
+<nav class="w-full top-0 sticky z-50 bg-slate-100/80 backdrop-blur-xl">
+  <div class="flex justify-between items-center max-w-7xl mx-auto px-6 py-4">
+    <div class="text-2xl font-bold tracking-tighter text-primary" style="font-family:'Manrope',sans-serif;">LaunchPad</div>
+    <div class="hidden md:flex items-center gap-8 font-semibold tracking-tight" style="font-family:'Manrope',sans-serif;">
+      <a class="text-slate-600 hover:text-primary transition-colors" href="#">Businesses</a>
+      <a class="text-slate-600 hover:text-primary transition-colors" href="#">Investors</a>
+      <a class="text-slate-600 hover:text-primary transition-colors" href="#">About Us</a>
+    </div>
+    <div class="flex items-center gap-3">
+      <button type="button" onclick="openModal('login')" class="px-5 py-2 border border-primary text-primary rounded-md font-semibold hover:bg-primary hover:text-white transition-all duration-200 text-sm">Log In</button>
+      <button type="button" onclick="openModal('signup')" class="px-6 py-2 bg-primary text-on-primary rounded-md font-semibold hover:opacity-80 transition-all duration-200 text-sm">Get Started</button>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<main class="flex-grow">
+  <!-- Hero Section -->
+  <section class="relative min-h-screen flex items-center overflow-hidden bg-background">
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10 py-20">
+      <div class="space-y-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 bg-secondary-container text-on-secondary-container rounded-full text-xs font-semibold tracking-wider uppercase">
+          <span class="material-symbols-outlined text-sm" style="font-variation-settings:'FILL' 1;">verified</span>
+          Empowering The Next Economy
+        </div>
+        <h1 class="font-bold text-primary tracking-tight leading-tight text-5xl md:text-7xl" style="font-family:'Manrope',sans-serif;">
+          Fueling Growth, <br/><span class="text-secondary">Connecting Capital.</span>
+        </h1>
+        <p class="text-on-surface-variant max-w-xl leading-relaxed text-lg">
+          LaunchPad bridges the gap between visionary small businesses and strategic investors. We transform potential into investment-ready reality through curated mentorship and institutional-grade due diligence.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 pt-4">
+          <button type="button" onclick="openModal('signup')" class="px-8 py-4 bg-primary text-on-primary rounded-md font-bold shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2">
+            Get Funded
+            <span class="material-symbols-outlined">trending_up</span>
+          </button>
+          <button type="button" onclick="openModal('signup')" class="px-8 py-4 bg-secondary text-on-secondary rounded-md font-bold shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2">
+            Start Investing
+            <span class="material-symbols-outlined">account_balance</span>
+          </button>
+        </div>
+      </div>
+      <div class="relative">
+        <div class="absolute -top-20 -right-20 w-96 h-96 bg-primary-container/20 rounded-full blur-[100px]"></div>
+        <div class="relative z-10 rounded-xl overflow-hidden shadow-2xl transform lg:rotate-2 hover:rotate-0 transition-transform duration-700">
+          <div class="w-full h-96 md:h-[500px] bg-gradient-to-br from-primary-container to-tertiary-container flex items-center justify-center">
+            <div class="text-center text-white px-8">
+              <span class="material-symbols-outlined text-8xl opacity-80 mb-4 block" style="font-variation-settings:'FILL' 1;">rocket_launch</span>
+              <p class="text-2xl font-bold opacity-90" style="font-family:'Manrope',sans-serif;">Your Business Journey</p>
+              <p class="text-sm opacity-70 mt-2">From idea to investment-ready</p>
+            </div>
+          </div>
+        </div>
+        <!-- Growth Pulse Badge -->
+        <div class="absolute bottom-10 -left-6 z-20 bg-surface-container-lowest p-5 rounded-xl editorial-shadow flex items-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-on-secondary-container">show_chart</span>
+          </div>
+          <div>
+            <div class="text-xs text-on-surface-variant">Active Growth</div>
+            <div class="text-base font-bold text-primary" style="font-family:'Manrope',sans-serif;">+24.8% YoY</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Footer -->
+<footer class="w-full py-10 bg-surface-container-low">
+  <div class="flex flex-col md:flex-row justify-between items-center max-w-7xl mx-auto px-8 gap-6 text-sm">
+    <div class="flex flex-col gap-1">
+      <div class="text-lg font-bold text-primary" style="font-family:'Manrope',sans-serif;">LaunchPad</div>
+      <p class="text-slate-500">© 2026 LaunchPad. High-Stakes Integrity.</p>
+    </div>
+    <div class="flex flex-wrap justify-center gap-8">
+      <a class="text-slate-500 hover:text-primary transition-colors" href="#">Privacy Policy</a>
+      <a class="text-slate-500 hover:text-primary transition-colors" href="#">Terms of Service</a>
+      <a class="text-slate-500 hover:text-primary transition-colors" href="#">Contact Support</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ===================== MODAL OVERLAY ===================== -->
+<div id="modal-overlay" class="fixed inset-0 z-[9000] flex items-center justify-center bg-primary/60 backdrop-blur-sm hidden" onclick="handleOverlayClick(event)">
+  <div class="bg-surface-container-lowest rounded-xl shadow-2xl w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" onclick="event.stopPropagation()">
+
+    <!-- Tabs -->
+    <div class="flex border-b border-surface-container-high">
+      <button type="button" id="tab-login" onclick="switchTab('login')"
+        class="flex-1 py-4 text-sm font-bold transition-colors tab-btn tab-active">
+        Log In
+      </button>
+      <button type="button" id="tab-signup" onclick="switchTab('signup')"
+        class="flex-1 py-4 text-sm font-bold transition-colors tab-btn">
+        Sign Up
+      </button>
+    </div>
+
+    <!-- LOGIN PANEL -->
+    <div id="panel-login" class="p-8 modal-panel">
+      <h2 class="text-2xl font-bold text-primary mb-6" style="font-family:'Manrope',sans-serif;">Welcome back</h2>
+      <form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="mb-4">
+          {{ form.email.label(class="block text-sm font-medium text-on-surface-variant mb-1") }}
+          {{ form.email(class="w-full bg-surface-container-high border-none rounded-md px-4 py-3 text-sm focus:ring-2 focus:ring-primary/30 focus:outline-none", placeholder="you@example.com", autocomplete="email") }}
+          {% for e in form.email.errors %}<p class="text-error text-xs mt-1">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="mb-4">
+          {{ form.password.label(class="block text-sm font-medium text-on-surface-variant mb-1") }}
+          {{ form.password(class="w-full bg-surface-container-high border-none rounded-md px-4 py-3 text-sm focus:ring-2 focus:ring-primary/30 focus:outline-none", placeholder="••••••••", autocomplete="current-password") }}
+          {% for e in form.password.errors %}<p class="text-error text-xs mt-1">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="flex items-center gap-2 mb-6">
+          {{ form.remember_me(class="rounded text-secondary focus:ring-secondary") }}
+          {{ form.remember_me.label(class="text-sm text-on-surface-variant") }}
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}
+            {% if category == 'danger' %}
+              <div class="mb-4 p-3 bg-error-container text-on-error-container rounded-md text-sm">{{ message }}</div>
+            {% endif %}
+          {% endfor %}
+        {% endwith %}
+
+        <button type="submit" class="w-full py-3 bg-primary text-on-primary rounded-md font-bold hover:opacity-90 transition-opacity">Log In</button>
+      </form>
+    </div>
+
+    <!-- SIGNUP PANEL -->
+    <div id="panel-signup" class="p-8 modal-panel hidden">
+      <h2 class="text-2xl font-bold text-primary mb-6" style="font-family:'Manrope',sans-serif;">Create your account</h2>
+      <form method="POST" action="{{ url_for('auth.signup') }}" novalidate>
+        {{ signup_form.hidden_tag() }}
+
+        <!-- Account Type -->
+        <div class="mb-5">
+          <label class="block text-sm font-medium text-on-surface-variant mb-2">{{ signup_form.account_type.label.text }}</label>
+          <div class="grid grid-cols-2 gap-3">
+            {% for subfield in signup_form.account_type %}
+            <label class="account-type-option cursor-pointer" id="label-{{ subfield.id }}">
+              {{ subfield(class="sr-only account-type-radio") }}
+              <div class="account-type-card p-4 rounded-xl border-2 border-surface-container-high text-center transition-all hover:border-primary">
+                {% if subfield.data == 'business' %}
+                  <span class="text-3xl block mb-2">🚀</span>
+                  <span class="text-sm font-bold text-primary block">Business Owner</span>
+                  <span class="text-xs text-on-surface-variant">Build & grow a business</span>
+                {% else %}
+                  <span class="text-3xl block mb-2">💼</span>
+                  <span class="text-sm font-bold text-primary block">Investor / Funder</span>
+                  <span class="text-xs text-on-surface-variant">Discover & fund businesses</span>
+                {% endif %}
+              </div>
+            </label>
+            {% endfor %}
+          </div>
+          {% for e in signup_form.account_type.errors %}<p class="text-error text-xs mt-1">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div>
+            {{ signup_form.first_name.label(class="block text-sm font-medium text-on-surface-variant mb-1") }}
+            {{ signup_form.first_name(class="w-full bg-surface-container-high border-none rounded-md px-4 py-3 text-sm focus:ring-2 focus:ring-primary/30 focus:outline-none", placeholder="Jane") }}
+            {% for e in signup_form.first_name.errors %}<p class="text-error text-xs mt-1">{{ e }}</p>{% endfor %}
+          </div>
+          <div>
+            {{ signup_form.last_name.label(class="block text-sm font-medium text-on-surface-variant mb-1") }}
+            {{ signup_form.last_name(class="w-full bg-surface-container-high border-none rounded-md px-4 py-3 text-sm focus:ring-2 focus:ring-primary/30 focus:outline-none", placeholder="Smith") }}
+            {% for e in signup_form.last_name.errors %}<p class="text-error text-xs mt-1">{{ e }}</p>{% endfor %}
+          </div>
+        </div>
+
+        <div class="mb-4">
+          {{ signup_form.email.label(class="block text-sm font-medium text-on-surface-variant mb-1") }}
+          {{ signup_form.email(class="w-full bg-surface-container-high border-none rounded-md px-4 py-3 text-sm focus:ring-2 focus:ring-primary/30 focus:outline-none", placeholder="you@example.com", autocomplete="email") }}
+          {% for e in signup_form.email.errors %}<p class="text-error text-xs mt-1">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="mb-4">
+          {{ signup_form.password.label(class="block text-sm font-medium text-on-surface-variant mb-1") }}
+          {{ signup_form.password(class="w-full bg-surface-container-high border-none rounded-md px-4 py-3 text-sm focus:ring-2 focus:ring-primary/30 focus:outline-none", placeholder="Min. 8 characters", autocomplete="new-password") }}
+          {% for e in signup_form.password.errors %}<p class="text-error text-xs mt-1">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="mb-6">
+          {{ signup_form.confirm_password.label(class="block text-sm font-medium text-on-surface-variant mb-1") }}
+          {{ signup_form.confirm_password(class="w-full bg-surface-container-high border-none rounded-md px-4 py-3 text-sm focus:ring-2 focus:ring-primary/30 focus:outline-none", placeholder="Repeat password", autocomplete="new-password") }}
+          {% for e in signup_form.confirm_password.errors %}<p class="text-error text-xs mt-1">{{ e }}</p>{% endfor %}
+        </div>
+
+        <button type="submit" class="w-full py-3 bg-primary text-on-primary rounded-md font-bold hover:opacity-90 transition-opacity">Create Account</button>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<style>
+  .tab-active { color: #001b44; border-bottom: 2px solid #001b44; }
+  .tab-btn:not(.tab-active) { color: #747781; }
+  .account-type-radio:checked + .account-type-card { border-color: #001b44; background: #f2f4f6; }
+</style>
+
+<script>
+  {% if show_signup %}
+  document.addEventListener('DOMContentLoaded', () => openModal('signup'));
+  {% endif %}
+
+  function openModal(tab) {
+    document.getElementById('modal-overlay').classList.remove('hidden');
+    document.getElementById('modal-overlay').classList.add('flex');
+    switchTab(tab || 'login');
+  }
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.add('hidden');
+    document.getElementById('modal-overlay').classList.remove('flex');
+  }
+  function handleOverlayClick(e) {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  }
+  function switchTab(tab) {
+    ['login', 'signup'].forEach(t => {
+      const btn = document.getElementById('tab-' + t);
+      const panel = document.getElementById('panel-' + t);
+      btn.classList.toggle('tab-active', t === tab);
+      btn.classList.toggle('text-primary', t === tab);
+      panel.classList.toggle('hidden', t !== tab);
+    });
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  // Account type card selection highlight
+  document.querySelectorAll('.account-type-radio').forEach(radio => {
+    radio.addEventListener('change', () => {
+      document.querySelectorAll('.account-type-card').forEach(c => {
+        c.style.borderColor = '';
+        c.style.background = '';
+      });
+      if (radio.checked) {
+        const card = radio.nextElementSibling;
+        card.style.borderColor = '#001b44';
+        card.style.background = '#f2f4f6';
+      }
+    });
+  });
+
+  {% if show_signup %}
+  // If there were signup errors, re-open in signup mode
+  window.addEventListener('DOMContentLoaded', () => openModal('signup'));
+  {% endif %}
+</script>
+{% endblock %}

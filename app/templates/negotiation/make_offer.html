@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Make Offer - {{ biz.name }}{% endblock %}
+
+{% block body %}
+<div class="bg-surface text-on-surface antialiased min-h-screen flex">
+
+<!-- Funder Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 glass-sidebar flex flex-col py-6 px-4 gap-2 z-50">
+  <div class="mb-8 px-4">
+    <h1 class="text-2xl font-bold text-primary tracking-tighter font-['Manrope']">LaunchPad</h1>
+    <p class="text-[10px] uppercase tracking-widest text-slate-500 font-semibold mt-1">Investor Portal</p>
+  </div>
+  <nav class="flex flex-col gap-1 flex-grow">
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.dashboard') }}">
+      <span class="material-symbols-outlined">dashboard</span>
+      <span class="text-sm">Dashboard</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-primary font-bold border-l-4 border-secondary pl-4 bg-surface-container-low transition-all duration-300" href="{{ url_for('funder.discover') }}">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">explore</span>
+      <span class="text-sm">Discover</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.investments') }}">
+      <span class="material-symbols-outlined">account_balance_wallet</span>
+      <span class="text-sm">My Investments</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.sector_leaders') }}">
+      <span class="material-symbols-outlined">leaderboard</span>
+      <span class="text-sm">Sector Leaders</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.profile') }}">
+      <span class="material-symbols-outlined">person</span>
+      <span class="text-sm">My Profile</span>
+    </a>
+  </nav>
+  <div class="mt-auto flex flex-col gap-1 pt-6 border-t border-outline-variant/15">
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all" href="{{ url_for('home.dashboard') }}">
+      <span class="material-symbols-outlined">home</span>
+      <span class="text-sm">Home</span>
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="w-full flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-error hover:bg-error-container/20 rounded-md transition-all">
+        <span class="material-symbols-outlined">logout</span>
+        <span class="text-sm">Sign Out</span>
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="ml-64 flex-1 min-h-screen p-8 lg:p-12">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+    <div>
+      <h1 class="text-4xl font-extrabold text-primary tracking-tight font-['Manrope']">Make an Offer</h1>
+      <p class="text-on-surface-variant mt-2">Submit an equity offer to {{ biz.name }}.</p>
+    </div>
+    <a href="{{ url_for('funder.business_profile', business_id=biz.id) }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-outline-variant/40 text-slate-600 hover:text-primary hover:border-primary transition-colors text-sm font-semibold">
+      <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+      Back
+    </a>
+  </div>
+
+  <!-- Business summary -->
+  <div class="bg-white rounded-xl border border-outline-variant/40 p-6 shadow-sm mb-6">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="text-xl font-extrabold text-primary">{{ biz.name }}</div>
+        {% if biz.sector %}<div class="text-sm text-slate-500">{{ biz.sector.name }}</div>{% endif %}
+        {% if biz.tagline %}<div class="text-sm italic text-slate-500 mt-2">{{ biz.tagline }}</div>{% endif %}
+      </div>
+      <div class="text-right">
+        {% if biz.equity_pct_available %}
+        <div class="text-xs text-slate-500">Available equity</div>
+        <div class="text-2xl font-extrabold text-primary">{{ biz.equity_pct_available }}%</div>
+        {% endif %}
+        {% if biz.equity_asking_price %}
+        <div class="text-xs text-slate-500 mt-2">Asking price</div>
+        <div class="text-lg font-semibold">${{ '{:,.0f}'.format(biz.equity_asking_price) }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <form method="POST" action="{{ url_for('negotiation.submit_offer', business_id=biz.id) }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="bg-white rounded-xl border border-outline-variant/40 p-6 shadow-sm mb-6">
+      <h3 class="text-lg font-bold text-primary mb-6">Your Offer</h3>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="equity_pct" class="block text-sm font-semibold text-slate-700">Equity % You Want <span class="text-error">*</span></label>
+          <input type="number" id="equity_pct" name="equity_pct"
+                 class="mt-2 w-full rounded-md border border-outline-variant/40 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                 value="{{ biz.equity_pct_available or '' }}" min="0.1" max="99" step="0.1" required>
+          <p class="mt-1 text-xs text-slate-400">The percentage stake you'd like to acquire.</p>
+        </div>
+        <div>
+          <label for="offered_price" class="block text-sm font-semibold text-slate-700">Your Offer Price (USD) <span class="text-error">*</span></label>
+          <input type="number" id="offered_price" name="offered_price"
+                 class="mt-2 w-full rounded-md border border-outline-variant/40 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                 value="{{ biz.equity_asking_price | int if biz.equity_asking_price else '' }}" min="1" step="1000" required>
+          <p class="mt-1 text-xs text-slate-400">Total amount you're willing to pay for this stake.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <button type="submit" class="inline-flex items-center justify-center px-5 py-2.5 rounded-md bg-primary text-on-primary text-sm font-semibold hover:opacity-90 transition-opacity">Submit Offer</button>
+      <a href="{{ url_for('funder.business_profile', business_id=biz.id) }}" class="inline-flex items-center justify-center px-5 py-2.5 rounded-md border border-outline-variant/40 text-slate-600 hover:text-primary hover:border-primary transition-colors text-sm font-semibold">Cancel</a>
+    </div>
+  </form>
+</main>
+</div>
+{% endblock %}

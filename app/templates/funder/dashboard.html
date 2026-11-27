@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% block title %}Investor Dashboard — LaunchPad{% endblock %}
+
+{% block body %}
+
+<!-- Funder Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 glass-sidebar flex flex-col py-6 px-4 gap-2 z-50">
+  <div class="mb-8 px-4">
+    <h1 class="text-2xl font-bold text-primary tracking-tighter font-['Manrope']">LaunchPad</h1>
+    <p class="text-[10px] uppercase tracking-widest text-slate-500 font-semibold mt-1">Investor Portal</p>
+  </div>
+  <nav class="flex flex-col gap-1 flex-grow">
+    <a class="flex items-center gap-3 py-3 text-primary font-bold border-l-4 border-secondary pl-4 bg-surface-container-low transition-all duration-300" href="{{ url_for('funder.dashboard') }}">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">dashboard</span>
+      <span class="text-sm">Dashboard</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.discover') }}">
+      <span class="material-symbols-outlined">explore</span>
+      <span class="text-sm">Discover</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.investments') }}">
+      <span class="material-symbols-outlined">account_balance_wallet</span>
+      <span class="text-sm">My Investments</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.sector_leaders') }}">
+      <span class="material-symbols-outlined">leaderboard</span>
+      <span class="text-sm">Sector Leaders</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.profile') }}">
+      <span class="material-symbols-outlined">person</span>
+      <span class="text-sm">My Profile</span>
+    </a>
+  </nav>
+  <div class="mt-auto flex flex-col gap-1 pt-6 border-t border-outline-variant/15">
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all" href="{{ url_for('home.dashboard') }}">
+      <span class="material-symbols-outlined">home</span>
+      <span class="text-sm">Home</span>
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="w-full flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-error hover:bg-error-container/20 rounded-md transition-all">
+        <span class="material-symbols-outlined">logout</span>
+        <span class="text-sm">Sign Out</span>
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="ml-64 min-h-screen p-8 lg:p-12">
+
+  <!-- Top Action Bar -->
+  <header class="flex justify-between items-end mb-12">
+    <div>
+      <h2 class="text-4xl font-extrabold text-primary tracking-tight leading-none font-['Manrope']">Investor Dashboard</h2>
+      <p class="text-slate-500 mt-3 max-w-lg font-['Inter']">
+        {% if fp %}Welcome back, {{ fp.org_name or 'Investor' }}. Monitor your capital deployment and discover new opportunities.{% else %}Complete your profile to unlock the full investor experience.{% endif %}
+      </p>
+    </div>
+    <div class="flex gap-4">
+      <a href="{{ url_for('funder.discover') }}" class="bg-primary text-white px-6 py-2.5 rounded-md font-semibold text-sm hover:shadow-lg transition-all active:scale-95 flex items-center gap-2">
+        <span class="material-symbols-outlined text-lg">explore</span>
+        Discover Businesses
+      </a>
+    </div>
+  </header>
+
+  {% if not fp %}
+  <!-- Profile Setup Prompt -->
+  <div class="bg-surface-container-lowest rounded-xl p-12 text-center editorial-shadow mb-12">
+    <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+      <span class="material-symbols-outlined text-3xl text-primary">manage_accounts</span>
+    </div>
+    <h3 class="text-2xl font-bold text-primary mb-3 font-['Manrope']">Complete Your Profile</h3>
+    <p class="text-on-surface-variant max-w-md mx-auto mb-8 font-['Inter']">Set up your investment profile to unlock the full investor experience and start tracking opportunities.</p>
+    <a href="{{ url_for('funder.profile') }}" class="inline-flex items-center gap-2 bg-primary text-white px-8 py-3 rounded-md font-bold text-sm hover:opacity-90 transition-all">
+      <span class="material-symbols-outlined">arrow_forward</span>
+      Set Up Profile
+    </a>
+  </div>
+
+  {% else %}
+
+  <!-- Key Metrics Row -->
+  <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+    <div class="bg-surface-container-lowest p-6 rounded-xl editorial-shadow group hover:translate-y-[-4px] transition-transform duration-300">
+      <div class="flex justify-between items-start mb-4">
+        <div class="p-2 bg-primary/10 rounded-lg text-primary">
+          <span class="material-symbols-outlined">payments</span>
+        </div>
+        <span class="text-xs font-bold text-secondary flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Live
+        </span>
+      </div>
+      <p class="text-xs text-slate-500 font-medium uppercase tracking-wider">Total Invested</p>
+      <h3 class="text-3xl font-bold text-primary mt-1 tracking-tighter">${{ '{:,.0f}'.format(summary.total_invested or 0) }}</h3>
+    </div>
+
+    <div class="bg-surface-container-lowest p-6 rounded-xl editorial-shadow group hover:translate-y-[-4px] transition-transform duration-300">
+      <div class="flex justify-between items-start mb-4">
+        <div class="p-2 bg-primary/10 rounded-lg text-primary">
+          <span class="material-symbols-outlined">folder_shared</span>
+        </div>
+      </div>
+      <p class="text-xs text-slate-500 font-medium uppercase tracking-wider">Investments</p>
+      <h3 class="text-3xl font-bold text-primary mt-1 tracking-tighter">{{ summary.count or 0 }}</h3>
+    </div>
+
+    <div class="bg-surface-container-lowest p-6 rounded-xl editorial-shadow group hover:translate-y-[-4px] transition-transform duration-300">
+      <div class="flex justify-between items-start mb-4">
+        <div class="p-2 bg-primary/10 rounded-lg text-primary">
+          <span class="material-symbols-outlined">bolt</span>
+        </div>
+      </div>
+      <p class="text-xs text-slate-500 font-medium uppercase tracking-wider">Active</p>
+      <h3 class="text-3xl font-bold text-primary mt-1 tracking-tighter">{{ summary.active or 0 }}</h3>
+    </div>
+
+    <div class="bg-surface-container-lowest p-6 rounded-xl editorial-shadow group hover:translate-y-[-4px] transition-transform duration-300">
+      <div class="flex justify-between items-start mb-4">
+        <div class="p-2 bg-primary/10 rounded-lg text-primary">
+          <span class="material-symbols-outlined">exit_to_app</span>
+        </div>
+      </div>
+      <p class="text-xs text-slate-500 font-medium uppercase tracking-wider">Exited</p>
+      <h3 class="text-3xl font-bold text-primary mt-1 tracking-tighter">{{ summary.exited or 0 }}</h3>
+    </div>
+  </section>
+
+  <!-- Asymmetric Main Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+    <!-- Left: Newly Listed Businesses -->
+    <section class="lg:col-span-7 bg-surface-container-low rounded-xl p-8 min-h-[400px] flex flex-col">
+      <div class="flex justify-between items-center mb-8">
+        <h3 class="text-2xl font-bold text-primary tracking-tight font-['Manrope']">Newly Listed Businesses</h3>
+        <a href="{{ url_for('funder.discover') }}" class="text-sm font-semibold text-primary hover:text-secondary flex items-center gap-1 group transition-colors">
+          View All
+          <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
+        </a>
+      </div>
+      {% if recent_businesses %}
+        <div class="space-y-3">
+          {% for biz in recent_businesses %}
+          <a href="{{ url_for('funder.business_detail', business_id=biz.id) }}" class="flex items-center justify-between p-4 bg-surface-container-lowest rounded-xl hover:shadow-md transition-all group">
+            <div>
+              <p class="font-bold text-primary group-hover:text-secondary transition-colors font-['Manrope']">{{ biz.name }}</p>
+              {% if biz.tagline %}<p class="text-xs text-on-surface-variant mt-0.5 truncate max-w-xs">{{ biz.tagline }}</p>{% endif %}
+              <div class="flex items-center gap-2 mt-1">
+                {% if biz.sector %}<span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">{{ biz.sector.name }}</span>{% endif %}
+              </div>
+            </div>
+            {% if biz.status %}
+            <span class="text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full
+              {% if biz.status == 'active' %}bg-secondary/10 text-secondary
+              {% elif biz.status == 'seeking_funding' %}bg-primary/10 text-primary
+              {% else %}bg-surface-container text-on-surface-variant{% endif %}">
+              {{ biz.status.replace('_',' ').title() }}
+            </span>
+            {% endif %}
+          </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="flex-grow flex flex-col items-center justify-center text-center p-12">
+          <div class="w-20 h-20 rounded-full bg-white flex items-center justify-center mb-6 shadow-sm">
+            <span class="material-symbols-outlined text-3xl text-slate-300">domain_disabled</span>
+          </div>
+          <p class="text-slate-600 font-medium">No businesses available yet.</p>
+          <p class="text-sm text-slate-400 mt-2 max-w-xs">We are currently vetting several high-growth opportunities. Check back shortly.</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- Right Column -->
+    <div class="lg:col-span-5 flex flex-col gap-8">
+
+      <!-- Recent Investments -->
+      <section class="bg-surface-container-lowest rounded-xl p-8 editorial-shadow min-h-[300px] flex flex-col">
+        <div class="flex justify-between items-center mb-8">
+          <h3 class="text-xl font-bold text-primary tracking-tight font-['Manrope']">Recent Investments</h3>
+          <a href="{{ url_for('funder.investments') }}" class="text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-primary transition-colors">
+            View All
+          </a>
+        </div>
+        {% if recent_investments %}
+          <div class="space-y-3">
+            {% for inv in recent_investments %}
+            <div class="flex items-center justify-between py-3 border-b border-surface-container last:border-0">
+              <div>
+                <p class="font-semibold text-primary text-sm">{{ inv.business.name if inv.business else 'Unknown' }}</p>
+                <p class="text-xs text-on-surface-variant mt-0.5">{{ inv.investment_type.replace('_',' ').title() }}</p>
+              </div>
+              <div class="text-right">
+                {% if inv.investment_amount %}
+                <p class="font-bold text-primary text-sm">${{ '{:,.0f}'.format(inv.investment_amount) }}</p>
+                {% endif %}
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full
+                  {% if inv.status == 'active' %}bg-secondary/10 text-secondary
+                  {% elif inv.status == 'exited' %}bg-primary/10 text-primary
+                  {% else %}bg-surface-container text-on-surface-variant{% endif %}">
+                  {{ inv.status.title() }}
+                </span>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="flex-grow flex flex-col items-center justify-center text-center py-6">
+            <p class="text-slate-600 font-medium">No investments recorded yet.</p>
+            <p class="text-sm text-slate-400 mt-2 max-w-[200px]">Your portfolio history will appear here once you make your first allocation.</p>
+          </div>
+        {% endif %}
+      </section>
+
+      <!-- Sector Leaders CTA -->
+      <section class="relative overflow-hidden rounded-xl bg-primary text-white p-8 group">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-secondary/20 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-secondary/30 transition-colors"></div>
+        <h4 class="text-xl font-bold mb-3 relative z-10 font-['Manrope']">Discover Sector Leaders</h4>
+        <p class="text-slate-300 text-sm mb-6 leading-relaxed relative z-10">Access proprietary data on top-performing enterprises across Emerging Markets and Tech sectors.</p>
+        <div class="flex flex-col gap-3 relative z-10">
+          <a href="{{ url_for('funder.sector_leaders') }}" class="inline-flex items-center justify-center bg-secondary text-white px-6 py-3 rounded-md font-bold text-sm hover:opacity-90 transition-all active:scale-95 shadow-md">
+            View Sector Leaders
+          </a>
+          <p class="text-[10px] text-slate-400 text-center font-medium tracking-wide">INSIGHTS POWERED BY LAUNCHPAD DATA</p>
+        </div>
+      </section>
+
+      <!-- Security Badge -->
+      <div class="bg-surface-container rounded-lg p-4 flex items-center gap-4">
+        <div class="bg-primary/10 p-2 rounded-full">
+          <span class="material-symbols-outlined text-primary text-lg">verified_user</span>
+        </div>
+        <div>
+          <p class="text-xs font-bold text-primary uppercase tracking-tighter">Vault-Grade Security</p>
+          <p class="text-[10px] text-slate-500">256-bit encryption active for all portfolio data.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Footer -->
+  <footer class="mt-20 border-t border-outline-variant/15 pt-8 flex justify-between items-center">
+    <div class="flex items-center gap-6">
+      <span class="text-xs font-bold text-slate-400 tracking-widest uppercase">© 2024 LaunchPad Capital</span>
+      <span class="h-1 w-1 bg-slate-300 rounded-full"></span>
+      <a class="text-xs font-bold text-slate-400 hover:text-primary transition-colors tracking-widest uppercase" href="#">Legal</a>
+      <span class="h-1 w-1 bg-slate-300 rounded-full"></span>
+      <a class="text-xs font-bold text-slate-400 hover:text-primary transition-colors tracking-widest uppercase" href="#">Privacy</a>
+    </div>
+  </footer>
+
+</main>
+
+{% endblock %}

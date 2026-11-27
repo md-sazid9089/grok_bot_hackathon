@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% block title %}SWOT Analysis - {{ biz.name }}{% endblock %}
+
+{% block body %}
+
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface flex flex-col py-6 px-4 z-50 overflow-y-auto" style="border-right: 1px solid #eceef0;">
+  <div class="mb-10 px-2">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary">
+        <span class="material-symbols-outlined">architecture</span>
+      </div>
+      <div>
+        <h2 class="font-bold text-primary leading-tight" style="font-family:'Manrope',sans-serif;">Planning</h2>
+        <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Strategy Module</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1 text-sm">
+    <a class="flex items-center gap-3 bg-white text-primary rounded-lg px-4 py-3 shadow-sm font-semibold" href="{{ url_for('planning.swot') }}">
+      <span class="material-symbols-outlined">analytics</span>
+      SWOT Analysis
+    </a>
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('planning.risk') }}">
+      <span class="material-symbols-outlined">security</span>
+      Risk Matrix
+    </a>
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('planning.investment') }}">
+      <span class="material-symbols-outlined">trending_up</span>
+      Investment Opportunities
+    </a>
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('planning.action_items') }}">
+      <span class="material-symbols-outlined">map</span>
+      Action Roadmap
+    </a>
+  </nav>
+  <div class="mt-auto pt-6 border-t border-slate-100 space-y-1">
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-primary transition-colors rounded-lg text-sm" href="{{ url_for('home.dashboard') }}">
+      <span class="material-symbols-outlined text-xl">home</span>
+      Dashboard
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-error transition-colors w-full text-left text-sm rounded-lg">
+        <span class="material-symbols-outlined text-xl">logout</span>
+        Sign Out
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="ml-64 min-h-screen">
+  <!-- Header with action buttons -->
+  <header class="w-full sticky top-0 z-40 bg-white/80 backdrop-blur-xl px-8 h-16 flex justify-between items-center" style="border-bottom: 1px solid #eceef0;">
+    <span class="font-bold text-primary" style="font-family:'Manrope',sans-serif;">SWOT Analysis</span>
+    <div class="flex items-center gap-3">
+      <button id="suggest-btn" class="flex items-center gap-2 px-4 py-2 bg-primary-container text-on-primary-container rounded-md text-sm font-semibold hover:opacity-90 transition-all cursor-pointer active:scale-95">
+        <span class="material-symbols-outlined text-sm">auto_awesome</span>
+        AI Suggestions
+      </button>
+      <button id="save-swot-btn" class="flex items-center gap-2 px-5 py-2 bg-primary text-on-primary rounded-md text-sm font-semibold hover:opacity-90 transition-all cursor-pointer active:scale-95">
+        Save
+      </button>
+      <a href="{{ url_for('profile.view') }}"><span class="material-symbols-outlined text-slate-400 hover:text-primary cursor-pointer transition-colors">account_circle</span></a>
+    </div>
+  </header>
+
+  <div class="p-8">
+  <!-- AI Suggestion Banner -->
+  <div id="ai-suggestion-banner" class="mb-6 px-6 py-3 bg-primary-container text-on-primary-container rounded-xl text-sm font-semibold flex items-center gap-2" style="display:none !important;">
+    <span class="material-symbols-outlined text-sm">auto_awesome</span>
+    <span id="ai-banner-msg">Generating suggestions...</span>
+  </div>
+
+  <header class="mb-10 max-w-4xl">
+    <div class="flex items-center gap-2 text-secondary font-semibold mb-2">
+      <span class="w-2 h-2 rounded-full bg-secondary"></span>
+      <span class="text-xs tracking-widest uppercase">Strategic Intelligence</span>
+    </div>
+    <h1 class="text-4xl font-extrabold text-primary tracking-tight mb-4 font-['Manrope']">Enterprise SWOT Analysis</h1>
+    <p class="text-lg text-on-surface-variant font-['Inter'] leading-relaxed max-w-2xl">
+      {{ biz.name }} — Define the internal and external factors affecting your business strategy.
+    </p>
+  </header>
+
+  <!-- SWOT Bento Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8"
+       id="swot-grid"
+       data-save-url="{{ url_for('planning.swot_save') }}"
+       data-suggest-url="{{ url_for('planning.swot_suggest') }}"
+       data-csrf-token="{{ csrf_token() }}">
+
+    <!-- Strengths (Green) -->
+    <section class="bg-surface-container-low rounded-xl p-1 flex flex-col min-h-[400px]" data-quadrant="strengths">
+      <div class="bg-surface-container-lowest rounded-xl p-6 flex-1 flex flex-col">
+        <div class="flex items-center justify-between mb-8">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-md bg-secondary-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-on-secondary-container">trending_up</span>
+            </div>
+            <h2 class="text-xl font-bold text-primary font-['Manrope']">Strengths</h2>
+          </div>
+          <span class="text-xs font-bold text-secondary px-2 py-1 bg-secondary-container/30 rounded uppercase tracking-tighter">Internal</span>
+        </div>
+        <ul class="space-y-4 flex-1" id="list-strengths">
+          {% for item in (swot.strengths or []) %}
+          <li class="swot-item group flex items-center justify-between p-4 bg-surface rounded-md border-l-4 border-secondary transition-all hover:bg-white hover:shadow-sm">
+            <span class="swot-item__text text-on-surface font-medium text-sm">{{ item }}</span>
+            <button type="button" class="swot-item__remove opacity-0 group-hover:opacity-100 transition-opacity text-error hover:scale-110" aria-label="Remove item">
+              <span class="material-symbols-outlined text-sm">delete</span>
+            </button>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="mt-8 flex gap-2">
+          <input type="text" class="swot-input flex-1 bg-surface-container-highest border-none rounded-md px-4 py-3 text-sm focus:ring-1 focus:ring-primary outline-none transition-all placeholder:text-slate-400" placeholder="Add new strength..." data-quadrant="strengths" maxlength="240"/>
+          <button type="button" class="swot-add-btn w-12 h-12 flex items-center justify-center bg-secondary text-white rounded-md hover:opacity-90 transition-all active:scale-95 shadow-sm" data-quadrant="strengths">
+            <span class="material-symbols-outlined">add</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Weaknesses (Red) -->
+    <section class="bg-surface-container-low rounded-xl p-1 flex flex-col min-h-[400px]" data-quadrant="weaknesses">
+      <div class="bg-surface-container-lowest rounded-xl p-6 flex-1 flex flex-col">
+        <div class="flex items-center justify-between mb-8">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-md bg-error-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-on-error-container">warning</span>
+            </div>
+            <h2 class="text-xl font-bold text-primary font-['Manrope']">Weaknesses</h2>
+          </div>
+          <span class="text-xs font-bold text-error px-2 py-1 bg-error-container/30 rounded uppercase tracking-tighter">Internal</span>
+        </div>
+        <ul class="space-y-4 flex-1" id="list-weaknesses">
+          {% for item in (swot.weaknesses or []) %}
+          <li class="swot-item group flex items-center justify-between p-4 bg-surface rounded-md border-l-4 border-error transition-all hover:bg-white hover:shadow-sm">
+            <span class="swot-item__text text-on-surface font-medium text-sm">{{ item }}</span>
+            <button type="button" class="swot-item__remove opacity-0 group-hover:opacity-100 transition-opacity text-error hover:scale-110" aria-label="Remove item">
+              <span class="material-symbols-outlined text-sm">delete</span>
+            </button>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="mt-8 flex gap-2">
+          <input type="text" class="swot-input flex-1 bg-surface-container-highest border-none rounded-md px-4 py-3 text-sm focus:ring-1 focus:ring-primary outline-none transition-all placeholder:text-slate-400" placeholder="Add new weakness..." data-quadrant="weaknesses" maxlength="240"/>
+          <button type="button" class="swot-add-btn w-12 h-12 flex items-center justify-center bg-error text-white rounded-md hover:opacity-90 transition-all active:scale-95 shadow-sm" data-quadrant="weaknesses">
+            <span class="material-symbols-outlined">add</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Opportunities (Blue) -->
+    <section class="bg-surface-container-low rounded-xl p-1 flex flex-col min-h-[400px]" data-quadrant="opportunities">
+      <div class="bg-surface-container-lowest rounded-xl p-6 flex-1 flex flex-col">
+        <div class="flex items-center justify-between mb-8">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-md bg-tertiary-fixed flex items-center justify-center">
+              <span class="material-symbols-outlined text-primary">lightbulb</span>
+            </div>
+            <h2 class="text-xl font-bold text-primary font-['Manrope']">Opportunities</h2>
+          </div>
+          <span class="text-xs font-bold text-primary px-2 py-1 bg-tertiary-fixed/30 rounded uppercase tracking-tighter">External</span>
+        </div>
+        <ul class="space-y-4 flex-1" id="list-opportunities">
+          {% for item in (swot.opportunities or []) %}
+          <li class="swot-item group flex items-center justify-between p-4 bg-surface rounded-md border-l-4 border-primary transition-all hover:bg-white hover:shadow-sm">
+            <span class="swot-item__text text-on-surface font-medium text-sm">{{ item }}</span>
+            <button type="button" class="swot-item__remove opacity-0 group-hover:opacity-100 transition-opacity text-error hover:scale-110" aria-label="Remove item">
+              <span class="material-symbols-outlined text-sm">delete</span>
+            </button>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="mt-8 flex gap-2">
+          <input type="text" class="swot-input flex-1 bg-surface-container-highest border-none rounded-md px-4 py-3 text-sm focus:ring-1 focus:ring-primary outline-none transition-all placeholder:text-slate-400" placeholder="Add new opportunity..." data-quadrant="opportunities" maxlength="240"/>
+          <button type="button" class="swot-add-btn w-12 h-12 flex items-center justify-center bg-primary text-white rounded-md hover:opacity-90 transition-all active:scale-95 shadow-sm" data-quadrant="opportunities">
+            <span class="material-symbols-outlined">add</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Threats (Yellow/Orange) -->
+    <section class="bg-surface-container-low rounded-xl p-1 flex flex-col min-h-[400px]" data-quadrant="threats">
+      <div class="bg-surface-container-lowest rounded-xl p-6 flex-1 flex flex-col">
+        <div class="flex items-center justify-between mb-8">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-md bg-[#fff4db] flex items-center justify-center">
+              <span class="material-symbols-outlined text-[#856404]">gavel</span>
+            </div>
+            <h2 class="text-xl font-bold text-primary font-['Manrope']">Threats</h2>
+          </div>
+          <span class="text-xs font-bold text-[#856404] px-2 py-1 bg-[#fff4db] rounded uppercase tracking-tighter">External</span>
+        </div>
+        <ul class="space-y-4 flex-1" id="list-threats">
+          {% for item in (swot.threats or []) %}
+          <li class="swot-item group flex items-center justify-between p-4 bg-surface rounded-md border-l-4 border-[#ffc107] transition-all hover:bg-white hover:shadow-sm">
+            <span class="swot-item__text text-on-surface font-medium text-sm">{{ item }}</span>
+            <button type="button" class="swot-item__remove opacity-0 group-hover:opacity-100 transition-opacity text-error hover:scale-110" aria-label="Remove item">
+              <span class="material-symbols-outlined text-sm">delete</span>
+            </button>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="mt-8 flex gap-2">
+          <input type="text" class="swot-input flex-1 bg-surface-container-highest border-none rounded-md px-4 py-3 text-sm focus:ring-1 focus:ring-primary outline-none transition-all placeholder:text-slate-400" placeholder="Add new threat..." data-quadrant="threats" maxlength="240"/>
+          <button type="button" class="swot-add-btn w-12 h-12 flex items-center justify-center bg-[#ffc107] text-white rounded-md hover:opacity-90 transition-all active:scale-95 shadow-sm" data-quadrant="threats">
+            <span class="material-symbols-outlined">add</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Footer / Insight Panel -->
+  <footer class="mt-12 bg-surface-container-low rounded-xl p-8 border border-outline-variant/10">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-8">
+      <div class="flex-1">
+        <h3 class="text-xl font-bold text-primary mb-2 font-['Manrope']">Strategic Analysis Summary</h3>
+        <p class="text-sm text-on-surface-variant leading-relaxed font-['Inter']">
+          Use the quadrants above to map your competitive landscape. Click "AI Suggestions" to auto-populate based on your business profile.
+        </p>
+      </div>
+      <div class="flex flex-col gap-3 min-w-[200px]">
+        {% if swot.ai_suggestions_at %}
+        <div class="flex items-center gap-2 text-xs font-bold text-secondary">
+          <span class="material-symbols-outlined text-sm">check_circle</span>
+          Last AI: {{ swot.ai_suggestions_at.strftime('%b %d, %Y') }}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </footer>
+
+</main>
+
+  </div><!-- end content wrapper -->
+<script src="{{ url_for('static', filename='js/swot.js') }}"></script>
+{% endblock %}

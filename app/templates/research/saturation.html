@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}Market Saturation — {{ business.name }}{% endblock %}
+
+{% block body %}
+
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface flex flex-col py-6 px-4 z-50 overflow-y-auto" style="border-right: 1px solid #eceef0;">
+  <div class="mb-10 px-2">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary">
+        <span class="material-symbols-outlined">insights</span>
+      </div>
+      <div>
+        <h2 class="font-bold text-primary leading-tight" style="font-family:'Manrope',sans-serif;">Research</h2>
+        <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Intelligence Suite</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1 text-sm">
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('research.networking') }}">
+      <span class="material-symbols-outlined">hub</span>
+      Networking &amp; Investment
+    </a>
+    <a class="flex items-center gap-3 bg-white text-primary rounded-lg px-4 py-3 shadow-sm font-semibold" href="{{ url_for('research.saturation') }}">
+      <span class="material-symbols-outlined">map</span>
+      Saturation Map
+    </a>
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('research.products') }}">
+      <span class="material-symbols-outlined">inventory_2</span>
+      Product Research
+    </a>
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('research.marketing') }}">
+      <span class="material-symbols-outlined">campaign</span>
+      Marketing
+    </a>
+  </nav>
+  <div class="mt-auto pt-6 border-t border-slate-100 space-y-1">
+    <a href="{{ url_for('home.dashboard') }}" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-primary transition-colors rounded-lg text-sm">
+      <span class="material-symbols-outlined text-xl">home</span> Dashboard
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-error transition-colors w-full text-left text-sm rounded-lg">
+        <span class="material-symbols-outlined text-xl">logout</span> Sign Out
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Main Content Canvas -->
+<main class="ml-64 min-h-screen">
+
+  <!-- Header -->
+  <header class="w-full sticky top-0 z-40 bg-white/80 backdrop-blur-xl px-8 h-16 flex justify-between items-center" style="border-bottom: 1px solid #eceef0;">
+    <span class="font-bold text-primary" style="font-family:'Manrope',sans-serif;">Saturation Map</span>
+    <div class="flex items-center gap-6">
+      <a href="{{ url_for('profile.view') }}">
+        <span class="material-symbols-outlined text-slate-400 hover:text-primary cursor-pointer transition-colors">account_circle</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="p-8 max-w-7xl mx-auto">
+
+    <!-- Page Header -->
+    <div class="mb-8 flex items-center justify-between">
+      <div>
+        <h2 class="text-3xl font-['Manrope'] font-extrabold text-primary tracking-tight mb-2">Market Saturation Analysis</h2>
+        <p class="text-on-surface-variant font-medium font-['Inter']">Competitive Landscape Analysis for {{ business.name }}</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-12 gap-8">
+
+      <!-- Left Control Column -->
+      <div class="col-span-12 lg:col-span-4 space-y-8">
+        <section class="bg-surface-container-lowest p-6 rounded-xl shadow-sm border border-outline-variant/15">
+          <h3 class="font-['Manrope'] font-bold text-primary mb-6 flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary">location_on</span>
+            Run Analysis
+          </h3>
+          <form method="POST" action="{{ url_for('research.saturation_generate') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-2 tracking-wider" for="location_query">PRIMARY LOCATION</label>
+                <input class="w-full bg-surface-container-low border-none rounded-md px-4 py-3 text-sm focus:ring-1 focus:ring-primary font-['Inter']" type="text" id="location_query" name="location_query"
+                       placeholder="e.g. Austin, TX, USA"
+                       value="{% if business.city %}{{ business.city }}{% if business.state %}, {{ business.state }}{% endif %}{% endif %}"/>
+                <p class="text-xs text-on-surface-variant mt-1 font-['Inter']">Leave blank to use your business location.</p>
+              </div>
+              <button type="submit" class="w-full py-3 bg-primary text-on-primary rounded-md font-bold text-sm hover:opacity-90 transition-all flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-sm">layers</span>
+                {% if record %}Refresh Analysis{% else %}Generate Analysis{% endif %}
+              </button>
+            </div>
+          </form>
+          {% if record and cache_valid %}
+          <p class="text-xs text-on-surface-variant mt-4 font-['Inter']">
+            Cached — refreshes after {{ record.refresh_after.strftime('%b %d, %Y') }}.
+          </p>
+          {% endif %}
+        </section>
+      </div>
+
+      <!-- Right Results Column -->
+      <div class="col-span-12 lg:col-span-8">
+        {% if record %}
+        {% set score = (record.saturation_score or 0)|round|int %}
+        <div class="space-y-8">
+
+          <!-- Score Card -->
+          <div class="bg-surface-container-lowest rounded-xl p-8 shadow-sm border border-outline-variant/15">
+            <div class="flex items-center justify-between mb-6">
+              <h3 class="font-['Manrope'] font-bold text-primary text-xl">Saturation Score</h3>
+              <span class="text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest {% if score < 30 %}bg-secondary-container/30 text-on-secondary-container{% elif score < 60 %}bg-[#fff4db] text-[#856404]{% else %}bg-error-container text-on-error-container{% endif %}">
+                {% if score < 30 %}Low Competition{% elif score < 60 %}Moderate Competition{% else %}High Competition{% endif %}
+              </span>
+            </div>
+            <div class="flex items-baseline gap-4 mb-2">
+              <span class="text-7xl font-bold text-primary tracking-tighter">{{ score }}</span>
+              <span class="text-2xl text-outline font-medium">/ 100</span>
+            </div>
+            <p class="text-sm text-on-surface-variant mb-6 font-['Inter']">
+              ~{{ record.competitor_count or '?' }} competitors near <strong>{{ record.location_normalized or record.location_query }}</strong>
+            </p>
+            <div class="w-full h-3 bg-surface-container rounded-full overflow-hidden">
+              <div class="h-full rounded-full {% if score < 30 %}bg-secondary{% elif score < 60 %}bg-[#ffc107]{% else %}bg-error{% endif %}" style="width: {{ score }}%"></div>
+            </div>
+          </div>
+
+          <!-- Narrative -->
+          {% if record.narrative %}
+          <div class="bg-surface-container-lowest rounded-xl p-8 shadow-sm border border-outline-variant/15">
+            <h3 class="font-['Manrope'] font-bold text-primary mb-4">Analysis</h3>
+            <p class="text-on-surface-variant leading-relaxed font-['Inter']">{{ record.narrative }}</p>
+          </div>
+          {% endif %}
+
+          <!-- Competitor Types -->
+          {% if record.competitor_data %}
+          <div class="bg-surface-container-lowest rounded-xl p-8 shadow-sm border border-outline-variant/15">
+            <h3 class="font-['Manrope'] font-bold text-primary mb-6">Competitor Types</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {% for comp in record.competitor_data %}
+              <div class="bg-surface-container-low rounded-xl p-4 flex items-center justify-between">
+                <div>
+                  <span class="font-bold text-primary text-sm font-['Inter']">{{ comp.type }}</span>
+                  {% if comp.estimated_count is defined %}
+                  <span class="block text-xs text-on-surface-variant mt-1">~{{ comp.estimated_count }} competitors</span>
+                  {% endif %}
+                </div>
+                {% if comp.threat_level %}
+                <span class="text-[10px] font-bold px-2 py-1 rounded uppercase tracking-widest {% if comp.threat_level == 'high' %}bg-error-container text-on-error-container{% elif comp.threat_level == 'medium' %}bg-[#fff4db] text-[#856404]{% else %}bg-secondary-container/30 text-on-secondary-container{% endif %}">
+                  {{ comp.threat_level|title }} threat
+                </span>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+        </div>
+
+        {% else %}
+        <!-- Empty State -->
+        <div class="flex flex-col items-center justify-center py-24 text-center bg-surface-container-lowest rounded-xl border border-outline-variant/15">
+          <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mb-6">
+            <span class="material-symbols-outlined text-4xl text-outline">layers</span>
+          </div>
+          <h2 class="text-2xl font-bold text-primary mb-3 font-['Manrope']">No Analysis Yet</h2>
+          <p class="text-on-surface-variant max-w-md font-['Inter']">
+            Run a saturation analysis to see your competitive landscape.
+          </p>
+        </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</main>
+
+{% endblock %}

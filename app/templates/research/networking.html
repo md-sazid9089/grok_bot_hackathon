@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}Networking — {{ business.name }}{% endblock %}
+
+{% block body %}
+<div class="flex overflow-hidden">
+
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface flex flex-col py-6 px-4 z-50 overflow-y-auto" style="border-right: 1px solid #eceef0;">
+  <div class="mb-10 px-2">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary">
+        <span class="material-symbols-outlined">insights</span>
+      </div>
+      <div>
+        <h2 class="font-bold text-primary leading-tight" style="font-family:'Manrope',sans-serif;">Research</h2>
+        <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Intelligence Suite</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1 text-sm">
+    <a class="flex items-center gap-3 bg-white text-primary rounded-lg px-4 py-3 shadow-sm font-semibold" href="{{ url_for('research.networking') }}">
+      <span class="material-symbols-outlined">hub</span>
+      Networking &amp; Investment
+    </a>
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('research.saturation') }}">
+      <span class="material-symbols-outlined">map</span>
+      Saturation Map
+    </a>
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('research.products') }}">
+      <span class="material-symbols-outlined">inventory_2</span>
+      Product Research
+    </a>
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('research.marketing') }}">
+      <span class="material-symbols-outlined">campaign</span>
+      Marketing
+    </a>
+  </nav>
+  <div class="mt-auto pt-6 border-t border-slate-100 space-y-1">
+    <a href="{{ url_for('home.dashboard') }}" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-primary transition-colors rounded-lg text-sm">
+      <span class="material-symbols-outlined text-xl">home</span> Dashboard
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}" style="margin:0;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-error transition-colors w-full text-left text-sm rounded-lg">
+        <span class="material-symbols-outlined text-xl">logout</span> Sign Out
+      </button>
+    </form>
+  </div>
+</aside>
+
+<main class="ml-64 min-h-screen bg-surface flex flex-col">
+
+  <!-- Header -->
+  <header class="w-full sticky top-0 z-40 bg-white/80 backdrop-blur-xl px-8 h-16 flex justify-between items-center" style="border-bottom: 1px solid #eceef0;">
+    <span class="font-bold text-primary" style="font-family:'Manrope',sans-serif;">Networking &amp; Investment</span>
+    <div class="flex items-center gap-3">
+      <a href="{{ url_for('profile.view') }}"><span class="material-symbols-outlined text-slate-400 hover:text-primary cursor-pointer transition-colors">account_circle</span></a>
+    </div>
+  </header>
+
+  <div class="p-10 max-w-7xl mx-auto w-full">
+
+    <!-- Page Header -->
+    <div class="mb-12">
+      <h1 class="text-5xl font-bold tracking-tight text-primary mb-2 -ml-1 font-['Manrope']">Networking &amp; Investment Directory</h1>
+      <p class="text-on-surface-variant/80 max-w-xl font-['Inter']">Connect with elite capital partners and strategic industry leaders for <span class="text-primary font-bold">{{ business.name }}</span>.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- Left: My Networking Profile -->
+      <section class="lg:col-span-4">
+        <div class="bg-surface-container-lowest rounded-xl p-8 editorial-shadow">
+          <h2 class="text-xl font-bold text-primary mb-6 font-['Manrope']">My Networking Profile</h2>
+          <form method="POST" action="{{ url_for('research.networking_save') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="space-y-5">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-2" for="display_name">Display Name</label>
+                <input type="text" id="display_name" name="display_name" class="w-full bg-surface-container-highest rounded-md px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary/20 border-0 transition-all font-['Inter']" value="{{ profile.display_name or business.name }}">
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-2" for="display_description">Public Description</label>
+                <textarea id="display_description" name="display_description" rows="4" class="w-full bg-surface-container-highest rounded-md px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary/20 border-0 resize-none transition-all font-['Inter']">{{ profile.display_description or '' }}</textarea>
+              </div>
+              <div class="space-y-3 pt-4 border-t border-outline-variant/20">
+                <span class="block text-xs font-bold uppercase tracking-wider text-outline">Show in Directory</span>
+                <label class="flex items-center gap-3 cursor-pointer">
+                  <input type="checkbox" class="w-4 h-4 rounded text-secondary focus:ring-secondary border-0 bg-surface-container-highest" name="display_sector" {% if profile.display_sector %}checked{% endif %}>
+                  <span class="text-sm font-medium text-on-surface font-['Inter']">Industry sector</span>
+                </label>
+                <label class="flex items-center gap-3 cursor-pointer">
+                  <input type="checkbox" class="w-4 h-4 rounded text-secondary focus:ring-secondary border-0 bg-surface-container-highest" name="display_location" {% if profile.display_location %}checked{% endif %}>
+                  <span class="text-sm font-medium text-on-surface font-['Inter']">City / State</span>
+                </label>
+                <label class="flex items-center gap-3 cursor-pointer">
+                  <input type="checkbox" class="w-4 h-4 rounded text-secondary focus:ring-secondary border-0 bg-surface-container-highest" name="display_website" {% if profile.display_website %}checked{% endif %}>
+                  <span class="text-sm font-medium text-on-surface font-['Inter']">Website URL</span>
+                </label>
+              </div>
+              <div class="bg-primary-container rounded-xl p-5">
+                <label class="flex items-start gap-4 cursor-pointer">
+                  <input type="checkbox" class="mt-1 w-4 h-4 rounded text-secondary focus:ring-secondary border-0" name="is_visible" {% if profile.is_visible %}checked{% endif %}>
+                  <div>
+                    <span class="font-bold text-on-primary-container text-sm block">List me in the public directory</span>
+                    <span class="text-xs opacity-70 mt-1 block text-on-primary-container">Visible to all authenticated institutional members.</span>
+                  </div>
+                </label>
+              </div>
+              <button type="submit" class="w-full py-3 bg-primary text-white font-bold rounded-md hover:opacity-90 transition-all shadow-md font-['Inter']">
+                Save Profile
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Right: Business Directory -->
+      <section class="lg:col-span-8">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-xl font-bold text-primary font-['Manrope']">Business Directory</h2>
+          <form method="GET" action="{{ url_for('research.networking') }}">
+            <div class="relative">
+              <select name="sector_id" onchange="this.form.submit()" class="bg-surface-container-highest rounded-md px-4 py-2 text-sm focus:ring-1 focus:ring-primary font-['Inter'] border-0 appearance-none pr-8 cursor-pointer">
+                <option value="">All Sectors</option>
+                {% for sector in sectors %}
+                <option value="{{ sector.id }}" {% if sector_filter|string == sector.id|string %}selected{% endif %}>{{ sector.name }}</option>
+                {% endfor %}
+              </select>
+              <span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 text-sm">expand_more</span>
+            </div>
+          </form>
+        </div>
+
+        {% if not directory %}
+        <div class="flex flex-col items-center justify-center py-16 text-center bg-surface-container-lowest rounded-xl editorial-shadow">
+          <div class="w-16 h-16 bg-surface-container rounded-full flex items-center justify-center mb-4">
+            <span class="material-symbols-outlined text-3xl text-outline">hub</span>
+          </div>
+          <p class="text-on-surface-variant font-['Inter']">No businesses are listed in the directory yet.</p>
+          <p class="text-sm text-outline mt-2">Be the first to list your business above.</p>
+        </div>
+        {% else %}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {% for card in directory %}
+          <article class="bg-surface-container-lowest rounded-xl p-6 editorial-shadow hover:translate-y-[-2px] transition-transform duration-300">
+            <div class="flex items-start justify-between mb-3">
+              <span class="font-bold text-primary font-['Manrope'] text-lg">{{ card.display_name }}</span>
+              {% if card.status %}
+              <span class="text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-widest ml-2 flex-shrink-0
+                {% if card.status == 'growing' %}bg-secondary/10 text-secondary
+                {% elif card.status == 'launched' %}bg-primary/10 text-primary
+                {% else %}bg-surface-container text-on-surface-variant{% endif %}">
+                {{ card.status.replace('_', ' ').title() }}
+              </span>
+              {% endif %}
+            </div>
+            {% if card.sector %}
+            <p class="text-xs font-semibold text-secondary mb-2 font-['Inter']">{{ card.sector }}</p>
+            {% endif %}
+            {% if card.description %}
+            <p class="text-sm text-on-surface-variant mb-4 leading-relaxed font-['Inter']">{{ card.description[:140] }}{% if card.description|length > 140 %}...{% endif %}</p>
+            {% endif %}
+            <div class="flex items-center gap-4 text-xs text-on-surface-variant mb-4">
+              {% if card.city %}
+              <span class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm">location_on</span>
+                {{ card.city }}{% if card.state %}, {{ card.state }}{% endif %}
+              </span>
+              {% endif %}
+              {% if card.website_url %}
+              <a href="{{ card.website_url }}" target="_blank" rel="noopener" class="flex items-center gap-1 text-primary hover:text-secondary transition-colors">
+                <span class="material-symbols-outlined text-sm">public</span>
+                Website
+              </a>
+              {% endif %}
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex-1 h-1.5 bg-surface-container rounded-full overflow-hidden">
+                <div class="h-full bg-secondary rounded-full" style="width:{{ card.completeness }}%"></div>
+              </div>
+              <span class="text-xs font-semibold text-on-surface-variant">{{ card.completeness|round|int }}%</span>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </section>
+
+    </div>
+
+    <footer class="mt-24 pb-12 border-t border-surface-container pt-8 text-center">
+      <p class="text-xs text-on-surface-variant/60 uppercase tracking-[0.3em]">Institutional Grade Intelligence • Proprietary LaunchPad Module</p>
+    </footer>
+
+  </div>
+</main>
+
+</div>
+{% endblock %}

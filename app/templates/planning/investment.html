@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% block title %}Investment Resources - {{ biz.name }}{% endblock %}
+
+{% block body %}
+
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface flex flex-col py-6 px-4 z-50 overflow-y-auto" style="border-right: 1px solid #eceef0;">
+  <div class="mb-10 px-2">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary">
+        <span class="material-symbols-outlined">architecture</span>
+      </div>
+      <div>
+        <h2 class="font-bold text-primary leading-tight" style="font-family:'Manrope',sans-serif;">Planning</h2>
+        <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Strategy Module</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1 text-sm">
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('planning.swot') }}">
+      <span class="material-symbols-outlined">analytics</span>
+      SWOT Analysis
+    </a>
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('planning.risk') }}">
+      <span class="material-symbols-outlined">security</span>
+      Risk Matrix
+    </a>
+    <a class="flex items-center gap-3 bg-white text-primary rounded-lg px-4 py-3 shadow-sm font-semibold" href="{{ url_for('planning.investment') }}">
+      <span class="material-symbols-outlined">trending_up</span>
+      Investment Opportunities
+    </a>
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('planning.action_items') }}">
+      <span class="material-symbols-outlined">map</span>
+      Action Roadmap
+    </a>
+  </nav>
+  <div class="mt-auto pt-6 border-t border-slate-100 space-y-1">
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-primary transition-colors rounded-lg text-sm" href="{{ url_for('home.dashboard') }}">
+      <span class="material-symbols-outlined text-xl">home</span>
+      Dashboard
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-error transition-colors w-full text-left text-sm rounded-lg">
+        <span class="material-symbols-outlined text-xl">logout</span>
+        Sign Out
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Main Content Canvas -->
+<main class="ml-64 min-h-screen">
+  <!-- Header -->
+  <header class="w-full sticky top-0 z-40 bg-white/80 backdrop-blur-xl px-8 h-16 flex justify-between items-center" style="border-bottom: 1px solid #eceef0;">
+    <span class="font-bold text-primary" style="font-family:'Manrope',sans-serif;">Investment Opportunities</span>
+    <div class="flex items-center gap-3">
+      <a href="{{ url_for('profile.view') }}"><span class="material-symbols-outlined text-slate-400 hover:text-primary cursor-pointer transition-colors">account_circle</span></a>
+    </div>
+  </header>
+  <div class="max-w-7xl mx-auto pb-12 px-12 pt-8">
+
+    {% if not biz.sector %}
+    <div class="mb-6 px-6 py-3 bg-[#fff4db] text-[#856404] rounded-xl text-sm font-semibold flex items-center gap-2">
+      <span class="material-symbols-outlined text-sm">warning</span>
+      Set your business sector in Business Information before generating resources.
+    </div>
+    {% endif %}
+
+    <!-- Hero Alert Section -->
+    <div class="mb-12 rounded-xl overflow-hidden bg-gradient-to-r from-primary to-primary-container p-8 relative flex items-center justify-between">
+      <div class="relative z-10">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="bg-secondary p-1 rounded-full text-white flex items-center justify-center">
+            <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+          </span>
+          <span class="text-secondary-container font-semibold tracking-wider text-xs uppercase">
+            {% if resources %}Resources Available{% else %}Ready to Generate{% endif %}
+          </span>
+        </div>
+        <h1 class="text-white font-['Manrope'] text-3xl font-extrabold tracking-tight mb-2">
+          {% if resources %}
+            Found {{ resources|length }} funding resource{{ 's' if resources|length != 1 else '' }} for your sector
+          {% else %}
+            Investment opportunities for {{ biz.name }}
+          {% endif %}
+        </h1>
+        <p class="text-on-primary-container/80 max-w-xl font-['Inter']">
+          {% if resources %}
+            Curated grants, loans, VC, angel, and accelerator options based on your business profile and sector.
+          {% else %}
+            Our algorithm will identify high-probability investment matches based on your business profile.
+          {% endif %}
+        </p>
+      </div>
+      <div class="hidden lg:block relative h-32 w-32 opacity-20">
+        <span class="material-symbols-outlined text-9xl text-white">finance_chip</span>
+      </div>
+    </div>
+
+    <!-- Page Actions & Tabs -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-6">
+      <div>
+        <nav class="flex space-x-8 border-b border-outline-variant/15">
+          <a href="{{ url_for('planning.investment', tab='resources') }}"
+             class="pb-4 border-b-2 {% if tab != 'investors' %}border-primary text-primary font-semibold{% else %}border-transparent text-on-surface-variant hover:text-primary font-medium{% endif %} text-sm transition-colors">
+            Funding Resources
+          </a>
+          <a href="{{ url_for('planning.investment', tab='investors') }}"
+             class="pb-4 border-b-2 {% if tab == 'investors' %}border-primary text-primary font-semibold{% else %}border-transparent text-on-surface-variant hover:text-primary font-medium{% endif %} text-sm transition-colors">
+            Platform Investors
+          </a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-4">
+        <form method="POST" action="{{ url_for('planning.investment_generate') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="bg-surface-container-high hover:bg-surface-container-highest text-primary px-5 py-2.5 rounded-md flex items-center gap-2 text-sm font-semibold transition-all active:scale-95">
+            <span class="material-symbols-outlined text-sm">refresh</span>
+            {% if resources %}Refresh Resource List{% else %}Generate Resources{% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+
+    {% if tab == 'investors' %}
+      {% if funders %}
+      <!-- Investors Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for funder in funders %}
+        <article class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-[0px_10px_30px_rgba(0,0,0,0.04)] border border-transparent hover:border-outline-variant/30 transition-all">
+          <div class="p-6">
+            <div class="flex justify-between items-start mb-4">
+              <div class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-on-primary-container">groups</span>
+              </div>
+              <span class="text-[10px] font-extrabold px-2 py-1 bg-secondary-container/20 text-on-secondary-container rounded uppercase tracking-widest">
+                {{ (funder.funder_type or 'other')|replace('_', ' ')|title }}
+              </span>
+            </div>
+            <h4 class="font-['Manrope'] font-bold text-xl mb-1 text-on-surface">{{ funder.organization_name or funder.user.full_name }}</h4>
+            {% if funder.description %}
+            <p class="text-on-surface-variant text-sm mb-4 leading-relaxed">{{ funder.description }}</p>
+            {% endif %}
+            {% if funder.min_investment is not none or funder.max_investment is not none %}
+            <div class="mb-4">
+              <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-tight">Investment Range</span>
+              <span class="text-primary font-bold">
+                {% if funder.min_investment is not none %}${{ '{:,.0f}'.format(funder.min_investment) }}{% else %}-{% endif %}
+                —
+                {% if funder.max_investment is not none %}${{ '{:,.0f}'.format(funder.max_investment) }}{% else %}-{% endif %}
+              </span>
+            </div>
+            {% endif %}
+            {% if funder.location_city or funder.location_state %}
+            <p class="text-xs text-on-surface-variant mb-1">
+              <span class="material-symbols-outlined text-xs align-middle">location_on</span>
+              {{ [funder.location_city, funder.location_state, funder.location_country]|select|join(', ') }}
+            </p>
+            {% endif %}
+            {% if funder.investment_types_offered %}
+            <p class="text-xs text-on-surface-variant mb-4">Types: {{ funder.investment_types_offered|join(', ') }}</p>
+            {% endif %}
+            <div class="pt-4 border-t border-slate-100 flex items-center gap-3">
+              {% if funder.website_url %}
+              <a href="{{ funder.website_url }}" target="_blank" rel="noopener" class="text-primary hover:underline text-sm font-bold flex items-center gap-1">
+                Website <span class="material-symbols-outlined text-sm">chevron_right</span>
+              </a>
+              {% endif %}
+              {% if funder.contact_email %}
+              <a href="mailto:{{ funder.contact_email }}" class="text-on-surface-variant hover:text-primary text-sm font-medium flex items-center gap-1">
+                Contact <span class="material-symbols-outlined text-sm">mail</span>
+              </a>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <!-- No Investors Empty State -->
+      <div class="flex flex-col items-center justify-center py-24 text-center">
+        <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mb-6">
+          <span class="material-symbols-outlined text-4xl text-outline">groups</span>
+        </div>
+        <h2 class="text-2xl font-bold text-primary mb-3 font-['Manrope']">No Matching Investors Yet</h2>
+        <p class="text-on-surface-variant max-w-md font-['Inter']">
+          Public investment profiles will appear here when available for your current sector.
+        </p>
+      </div>
+      {% endif %}
+
+    {% else %}
+      {% if resources %}
+      <!-- Cache Status -->
+      <div class="mb-6 flex items-center gap-4 text-sm">
+        <span class="flex items-center gap-1 px-3 py-1 rounded-full font-semibold text-xs {% if cache_ok %}bg-secondary-container/30 text-on-secondary-container{% else %}bg-[#fff4db] text-[#856404]{% endif %}">
+          <span class="material-symbols-outlined text-sm">{% if cache_ok %}check_circle{% else %}warning{% endif %}</span>
+          {{ 'Cache valid (30 days)' if cache_ok else 'Cache expired — refresh recommended' }}
+        </span>
+        {% if resources[0].cached_at %}
+        <span class="text-on-surface-variant text-xs">Last generated: {{ resources[0].cached_at.strftime('%b %d, %Y') }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Resources Bento Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for resource in resources %}
+        <article class="bg-surface-container-lowest rounded-xl p-6 shadow-[0px_4px_20px_rgba(0,0,0,0.03)] border border-transparent hover:border-outline-variant/20 transition-all group cursor-pointer">
+          <div class="flex justify-between items-start mb-4">
+            <div class="bg-secondary-container/20 text-on-secondary-container text-[10px] font-extrabold px-2 py-1 rounded uppercase tracking-widest">
+              {{ resource.resource_type|replace('_', ' ')|title }}
+            </div>
+            <span class="material-symbols-outlined text-slate-300 group-hover:text-primary transition-colors">bookmark</span>
+          </div>
+          <h4 class="font-['Manrope'] font-bold text-lg mb-2 text-on-surface group-hover:text-primary transition-colors">{{ resource.resource_name }}</h4>
+          {% if resource.description %}
+          <p class="text-on-surface-variant text-sm mb-6 leading-relaxed">{{ resource.description }}</p>
+          {% endif %}
+          <div class="flex items-end justify-between mt-auto">
+            <div>
+              {% if resource.amount_range %}
+              <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-tight">Available Funding</span>
+              <span class="text-primary font-bold text-xl">{{ resource.amount_range }}</span>
+              {% endif %}
+              {% if resource.eligibility_notes %}
+              <span class="block text-[10px] text-slate-400 mt-1">{{ resource.eligibility_notes }}</span>
+              {% endif %}
+            </div>
+            {% if resource.url %}
+            <a href="{{ resource.url }}" target="_blank" rel="noopener" class="text-primary hover:underline text-sm font-bold flex items-center gap-1">
+              Open <span class="material-symbols-outlined text-sm">open_in_new</span>
+            </a>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      {% else %}
+      <!-- No Resources Empty State -->
+      <div class="flex flex-col items-center justify-center py-24 text-center">
+        <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mb-6">
+          <span class="material-symbols-outlined text-4xl text-outline">account_balance</span>
+        </div>
+        <h2 class="text-2xl font-bold text-primary mb-3 font-['Manrope']">No Resources Generated Yet</h2>
+        <p class="text-on-surface-variant max-w-md mb-8 font-['Inter']">
+          Generate curated grants, loans, VC, angel, and accelerator options based on your sector.
+        </p>
+        <form method="POST" action="{{ url_for('planning.investment_generate') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="flex items-center gap-2 bg-primary text-on-primary px-8 py-4 rounded-md font-bold text-sm shadow-md hover:opacity-90 transition-all">
+            <span class="material-symbols-outlined">auto_awesome</span>
+            Generate Resources
+          </button>
+        </form>
+      </div>
+      {% endif %}
+    {% endif %}
+
+  </div>
+</main>
+
+{% endblock %}

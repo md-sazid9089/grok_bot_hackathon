@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}My Businesses — LaunchPad{% endblock %}
+
+{% block body %}
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface flex flex-col py-6 px-4 z-50 overflow-y-auto" style="border-right: 1px solid #eceef0;">
+  <div class="mb-10 px-2">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary">
+        <span class="material-symbols-outlined">store</span>
+      </div>
+      <div>
+        <h2 class="font-bold text-primary leading-tight" style="font-family:'Manrope',sans-serif;">Businesses</h2>
+        <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Management Portal</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1 text-sm">
+    <a href="{{ url_for('businesses.list_businesses') }}" class="flex items-center gap-3 bg-white text-primary rounded-lg px-4 py-3 shadow-sm font-semibold">
+      <span class="material-symbols-outlined">domain</span> Entity Management
+    </a>
+    <a href="{{ url_for('businesses.create') }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg">
+      <span class="material-symbols-outlined">add_business</span> Create New Entity
+    </a>
+    <a href="{{ url_for('businesses.news') }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg">
+      <span class="material-symbols-outlined">newspaper</span> Sector News
+    </a>
+    {% if active_id %}
+    <a href="{{ url_for('businesses.info', business_id=active_id) }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg">
+      <span class="material-symbols-outlined">info</span> Business Information
+    </a>
+    {% endif %}
+  </nav>
+  <div class="mt-auto pt-6 border-t border-slate-100 space-y-1">
+    <a href="{{ url_for('home.dashboard') }}" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-primary transition-colors rounded-lg text-sm">
+      <span class="material-symbols-outlined text-xl">home</span> Dashboard
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}" style="margin:0;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-error transition-colors w-full text-left text-sm rounded-lg">
+        <span class="material-symbols-outlined text-xl">logout</span> Sign Out
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Main Canvas -->
+<main class="ml-64 min-h-screen">
+  <!-- Header -->
+  <header class="w-full sticky top-0 z-40 bg-white/80 backdrop-blur-xl px-8 h-16 flex justify-between items-center" style="border-bottom: 1px solid #eceef0;">
+    <span class="font-bold text-primary" style="font-family:'Manrope',sans-serif;">My Businesses</span>
+    <div class="flex items-center gap-3">
+      <a href="{{ url_for('profile.view') }}"><span class="material-symbols-outlined text-slate-400 hover:text-primary cursor-pointer transition-colors">account_circle</span></a>
+    </div>
+  </header>
+
+  <div class="max-w-5xl mx-auto px-8 py-10">
+    <!-- Page Header -->
+    <div class="flex justify-between items-end mb-12">
+      <div>
+        <h1 class="text-5xl font-bold leading-none tracking-tight text-primary mb-2" style="font-family:'Manrope',sans-serif;">My Businesses</h1>
+        <p class="text-on-surface-variant max-w-lg">Manage and switch between your business profiles. Track growth and optimize your institutional presence.</p>
+      </div>
+      <a href="{{ url_for('businesses.create') }}" class="bg-primary text-on-primary px-6 py-3 rounded-md font-semibold flex items-center gap-2 editorial-shadow hover:opacity-90 transition-all active:scale-95">
+        <span class="material-symbols-outlined">add</span> New Business
+      </a>
+    </div>
+
+    {% if businesses %}
+    <div class="grid grid-cols-1 gap-8">
+      {% for biz in businesses %}
+      {% set is_active = (biz.id == active_id) %}
+      <div class="bg-surface-container-lowest rounded-xl p-8 editorial-shadow relative overflow-hidden">
+        <!-- Status accent bar -->
+        <div class="absolute top-0 left-0 w-1.5 h-full {% if is_active %}bg-secondary{% elif biz.data_completeness_score >= 60 %}bg-primary-fixed-dim{% else %}bg-outline-variant{% endif %}"></div>
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+          <!-- Left: Info -->
+          <div class="flex-grow space-y-5">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-lg bg-surface-container-low flex items-center justify-center">
+                <span class="material-symbols-outlined text-3xl text-primary/40">store</span>
+              </div>
+              <div>
+                <div class="flex items-center gap-3 flex-wrap">
+                  <h3 class="text-2xl font-bold text-primary" style="font-family:'Manrope',sans-serif;">{{ biz.name }}</h3>
+                  {% if is_active %}
+                  <span class="bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest">Active Portfolio</span>
+                  {% endif %}
+                  <span class="bg-surface-container-high text-on-surface-variant px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest">
+                    {{ biz.status | replace('_', ' ') | title }}
+                  </span>
+                </div>
+                {% if biz.sector %}<p class="text-sm text-on-surface-variant mt-1">{{ biz.sector.name }}</p>{% endif %}
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-6 py-5 bg-surface-container-low/50 rounded-xl px-5">
+              <div>
+                <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">5-YR Revenue</p>
+                <p class="text-lg font-bold text-primary">
+                  {% if biz.projected_5yr_revenue %}${{ '{:,.0f}'.format(biz.projected_5yr_revenue) }}{% else %}<span class="text-slate-400">—</span>{% endif %}
+                </p>
+              </div>
+              <div>
+                <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Products</p>
+                <p class="text-lg font-bold text-primary">{{ (biz.products | selectattr('is_active') | list | length) if biz.products else 0 }}</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Created</p>
+                <p class="text-lg font-bold text-primary">{{ biz.created_at.strftime('%b %Y') }}</p>
+              </div>
+            </div>
+          </div>
+          <!-- Right: Progress & Actions -->
+          <div class="w-full lg:w-72 flex flex-col gap-5">
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-xs font-bold text-primary uppercase">Profile Completeness</span>
+                <span class="text-xs font-bold {% if biz.data_completeness_score >= 80 %}text-secondary{% elif biz.data_completeness_score >= 40 %}text-primary{% else %}text-error{% endif %}">
+                  {{ biz.data_completeness_score | int }}%
+                </span>
+              </div>
+              <div class="h-1.5 w-full bg-surface-container-high rounded-full overflow-hidden">
+                <div class="h-full rounded-full {% if biz.data_completeness_score >= 80 %}bg-secondary{% elif biz.data_completeness_score >= 40 %}bg-primary{% else %}bg-error{% endif %}"
+                     style="width: {{ biz.data_completeness_score }}%"></div>
+              </div>
+            </div>
+            <!-- Boost Status -->
+            {% set now_utc = now() %}
+            {% if biz.boosted_until and biz.boosted_until > now_utc %}
+            <div class="flex items-center gap-2 bg-secondary/10 text-secondary px-3 py-2 rounded-lg text-xs font-bold">
+              <span class="material-symbols-outlined text-sm">rocket_launch</span>
+              Boosted until {{ biz.boosted_until.strftime('%b %d, %Y') }}
+              <a href="{{ url_for('payments.checkout_boost', business_id=biz.id) }}" class="ml-auto text-secondary underline hover:no-underline">Extend</a>
+            </div>
+            {% endif %}
+
+            <div class="flex flex-col gap-3">
+              {% if not is_active %}
+              <form method="POST" action="{{ url_for('businesses.set_active', business_id=biz.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="next" value="{{ url_for('businesses.list_businesses') }}">
+                <button type="submit" class="w-full bg-primary text-on-primary py-3 rounded-md font-semibold text-sm hover:opacity-90 transition-all">Set Active</button>
+              </form>
+              {% else %}
+              <div class="w-full py-3 text-center rounded-md text-sm font-semibold bg-secondary-container text-on-secondary-container">Currently Active</div>
+              {% endif %}
+              <div class="grid grid-cols-2 gap-3">
+                <a href="{{ url_for('businesses.info', business_id=biz.id) }}" class="bg-surface-container-low text-primary py-2.5 rounded-md font-semibold text-xs text-center hover:border hover:border-outline-variant transition-all">Edit Profile</a>
+                <form method="POST" action="{{ url_for('businesses.autofill_profile', business_id=biz.id) }}" class="js-ai-autofill-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="w-full bg-secondary-container/20 text-on-secondary-container py-2.5 rounded-md font-semibold text-xs transition-all hover:bg-secondary-container/40"
+                    {% if not autofill_available.get(biz.id, False) %}disabled title="Needs more baseline data"{% endif %}>
+                    Autofill
+                  </button>
+                </form>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <a href="{{ url_for('payments.checkout_boost', business_id=biz.id) }}" class="bg-secondary text-on-secondary py-2.5 rounded-md font-semibold text-xs text-center hover:opacity-90 transition-all flex items-center justify-center gap-1">
+                  <span class="material-symbols-outlined text-sm">rocket_launch</span> Boost $20
+                </a>
+                <a href="{{ url_for('payments.solana_boost', business_id=biz.id) }}" class="bg-surface-container-low text-primary py-2.5 rounded-md font-semibold text-xs text-center hover:border hover:border-outline-variant transition-all" title="Pay with Solana">
+                  ◎ Boost via SOL
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="p-6 rounded-xl bg-primary text-on-primary editorial-shadow flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase font-bold tracking-widest opacity-70 mb-1">Total Entities</p>
+          <p class="text-3xl font-bold" style="font-family:'Manrope',sans-serif;">{{ '%02d' % businesses|length }}</p>
+        </div>
+        <span class="material-symbols-outlined text-4xl opacity-20">inventory_2</span>
+      </div>
+      <div class="p-6 rounded-xl bg-surface-container-highest text-primary editorial-shadow flex items-center justify-between border-l-4 border-secondary">
+        <div>
+          <p class="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant mb-1">Active Profile</p>
+          <p class="text-lg font-bold" style="font-family:'Manrope',sans-serif;">
+            {% set active_biz = businesses | selectattr('id', 'equalto', active_id) | first %}
+            {% if active_biz %}{{ active_biz.name }}{% else %}None selected{% endif %}
+          </p>
+        </div>
+        <span class="material-symbols-outlined text-4xl text-secondary">verified</span>
+      </div>
+      <div class="p-6 rounded-xl bg-surface-container-lowest text-primary editorial-shadow flex items-center justify-between border-l-4 border-primary-container">
+        <div>
+          <p class="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant mb-1">Avg Completeness</p>
+          <p class="text-3xl font-bold" style="font-family:'Manrope',sans-serif;">
+            {% if businesses %}{{ (businesses | map(attribute='data_completeness_score') | sum / businesses|length) | int }}%{% else %}0%{% endif %}
+          </p>
+        </div>
+        <span class="material-symbols-outlined text-4xl text-primary-container">analytics</span>
+      </div>
+    </div>
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="text-center py-24">
+      <div class="w-20 h-20 bg-surface-container rounded-full flex items-center justify-center mx-auto mb-6">
+        <span class="material-symbols-outlined text-4xl text-slate-400">rocket_launch</span>
+      </div>
+      <h2 class="text-2xl font-bold text-primary mb-3" style="font-family:'Manrope',sans-serif;">No businesses yet</h2>
+      <p class="text-on-surface-variant mb-8">Create your first business profile to get started.</p>
+      <a href="{{ url_for('businesses.create') }}" class="bg-primary text-on-primary px-8 py-4 rounded-md font-bold hover:opacity-90 transition-all inline-flex items-center gap-2">
+        <span class="material-symbols-outlined">add</span> Create My First Business
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

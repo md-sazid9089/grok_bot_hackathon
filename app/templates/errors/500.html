@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}500 - Server Error{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-surface flex items-center justify-center px-6 py-10">
+  <div class="max-w-md text-center">
+    <div class="text-6xl font-extrabold text-slate-300">500</div>
+    <h2 class="text-2xl font-bold text-primary mt-4">Something went wrong</h2>
+    <p class="text-sm text-slate-500 mt-2">We hit an unexpected error. Please try again.</p>
+    <a href="{% if current_user.is_authenticated %}{{ url_for('home.dashboard') }}{% else %}{{ url_for('home.index') }}{% endif %}" class="mt-6 inline-flex items-center justify-center px-5 py-2.5 rounded-md bg-primary text-on-primary text-sm font-semibold hover:opacity-90">
+      Back to Dashboard
+    </a>
+  </div>
+</div>
+{% endblock %}

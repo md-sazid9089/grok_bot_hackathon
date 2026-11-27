@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}Entity Naming — {{ biz.name }}{% endblock %}
+
+{% block body %}
+<div class="flex overflow-hidden">
+
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface flex flex-col py-6 px-4 z-50 overflow-y-auto" style="border-right: 1px solid #eceef0;">
+  <div class="mb-10 px-2">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary">
+        <span class="material-symbols-outlined">auto_awesome</span>
+      </div>
+      <div>
+        <h2 class="font-bold text-primary leading-tight" style="font-family:'Manrope',sans-serif;">Branding</h2>
+        <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Creative Suite</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1 text-sm">
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('branding.logo') }}">
+      <span class="material-symbols-outlined">brush</span>
+      Visual Logo Design
+    </a>
+    <a class="flex items-center gap-3 bg-white text-primary rounded-lg px-4 py-3 shadow-sm font-semibold" href="{{ url_for('branding.naming') }}">
+      <span class="material-symbols-outlined">badge</span>
+      Entity Naming
+    </a>
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('branding.advertising') }}">
+      <span class="material-symbols-outlined">campaign</span>
+      Advertising Tools
+    </a>
+  </nav>
+  <div class="mt-auto pt-6 border-t border-slate-100 space-y-1">
+    <a href="{{ url_for('home.dashboard') }}" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-primary transition-colors rounded-lg text-sm">
+      <span class="material-symbols-outlined text-xl">home</span> Dashboard
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}" style="margin:0;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-error transition-colors w-full text-left text-sm rounded-lg">
+        <span class="material-symbols-outlined text-xl">logout</span> Sign Out
+      </button>
+    </form>
+  </div>
+</aside>
+
+<main class="ml-64 min-h-screen bg-surface flex flex-col">
+
+  <!-- Header with action button -->
+  <header class="w-full sticky top-0 z-40 bg-white/80 backdrop-blur-xl px-8 h-16 flex justify-between items-center" style="border-bottom: 1px solid #eceef0;">
+    <span class="font-bold text-primary" style="font-family:'Manrope',sans-serif;">Entity Naming</span>
+    <div class="flex items-center gap-3">
+      <form method="POST" action="{{ url_for('branding.naming_generate') }}" style="margin:0;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md text-sm font-semibold hover:opacity-90 transition-all active:scale-95">
+          <span class="material-symbols-outlined text-sm">bolt</span>
+          {{ 'Generate More Names' if names else 'Generate Names' }}
+        </button>
+      </form>
+      <a href="{{ url_for('profile.view') }}"><span class="material-symbols-outlined text-slate-400 hover:text-primary cursor-pointer transition-colors">account_circle</span></a>
+    </div>
+  </header>
+
+  <div class="p-10 max-w-7xl mx-auto w-full">
+
+    <!-- Page Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+      <div>
+        <h1 class="text-5xl font-bold tracking-tight text-primary mb-2 -ml-1 font-['Manrope']">Entity Naming Engine</h1>
+        <p class="text-on-surface-variant/80 max-w-xl font-['Inter']">
+          Synthesize market sentiment and linguistic patterns to forge institutional-grade brand identities for <span class="text-primary font-bold">{{ biz.name }}</span>.
+          {% if not biz.description %}
+          <span class="text-amber-600"> Add a business description for better results.</span>
+          {% endif %}
+        </p>
+      </div>
+      {% if names %}
+      <div class="flex items-center gap-6 bg-surface-container-low p-4 rounded-xl">
+        <div class="text-right">
+          <p class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-1">Suggestions</p>
+          <p class="text-2xl font-bold text-primary">{{ names | length }}</p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if not names %}
+    <!-- Empty State -->
+    <div class="flex flex-col items-center justify-center py-24 text-center">
+      <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mb-6">
+        <span class="material-symbols-outlined text-4xl text-outline">badge</span>
+      </div>
+      <h2 class="text-2xl font-bold text-primary mb-3 font-['Manrope']">No Name Suggestions Yet</h2>
+      <p class="text-on-surface-variant max-w-md mb-8 font-['Inter']">Generate AI-powered business name suggestions tailored to your brand identity.</p>
+      <form method="POST" action="{{ url_for('branding.naming_generate') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="flex items-center gap-2 bg-primary text-on-primary px-8 py-4 rounded-md font-bold text-sm shadow-md hover:opacity-90 transition-all">
+          <span class="material-symbols-outlined">bolt</span>
+          Generate Names
+        </button>
+      </form>
+    </div>
+
+    {% else %}
+
+    {% set favorites = names | selectattr('is_favorite') | list %}
+    {% if favorites %}
+    <!-- Favorites Section -->
+    <div class="mb-12">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="text-xs font-bold uppercase tracking-widest text-secondary">Favorites</span>
+        <div class="h-[1px] flex-1 bg-surface-container"></div>
+        <span class="material-symbols-outlined text-secondary text-sm" style="font-variation-settings:'FILL' 1;">star</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for n in favorites %}
+        <div class="group bg-surface-container-lowest p-8 rounded-xl transition-all duration-300 hover:shadow-[0_20px_40px_rgba(25,28,30,0.06)] flex flex-col border-l-4 border-secondary">
+          <div class="flex justify-between items-start mb-4">
+            <span class="material-symbols-outlined text-secondary text-sm" style="font-variation-settings:'FILL' 1;">star</span>
+            <span class="text-[10px] font-bold tracking-[0.2em] text-secondary bg-secondary/10 px-2 py-1 rounded">FAVORITE</span>
+          </div>
+          <h3 class="text-2xl font-bold text-primary mb-3 font-['Manrope']">{{ n.name_text }}</h3>
+          <p class="text-on-surface-variant/80 mb-6 flex-grow leading-relaxed font-['Inter'] text-sm">{{ n.rationale }}</p>
+          <form method="POST" action="{{ url_for('branding.naming_favorite', name_id=n.id) }}" class="fav-form" data-name-id="{{ n.id }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="fav-btn flex items-center gap-2 text-sm font-bold text-secondary hover:text-error transition-colors" data-fav="true">
+              <span class="material-symbols-outlined text-sm" style="font-variation-settings:'FILL' 1;">star</span>
+              Unfavorite
+            </button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- All Suggestions -->
+    <div class="mb-12">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">All Suggestions</span>
+        <div class="h-[1px] flex-1 bg-surface-container"></div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for n in names if not n.is_favorite %}
+        <div class="group bg-surface-container-lowest p-8 rounded-xl transition-all duration-300 hover:shadow-[0_20px_40px_rgba(25,28,30,0.06)] flex flex-col">
+          <div class="flex justify-between items-start mb-4">
+            <span class="text-[10px] font-bold tracking-[0.2em] text-on-surface-variant bg-surface-container px-2 py-1 rounded">BATCH {{ n.generation_batch }}</span>
+          </div>
+          <h3 class="text-2xl font-bold text-primary mb-3 font-['Manrope']">{{ n.name_text }}</h3>
+          <p class="text-on-surface-variant/80 mb-6 flex-grow leading-relaxed font-['Inter'] text-sm">{{ n.rationale }}</p>
+          <form method="POST" action="{{ url_for('branding.naming_favorite', name_id=n.id) }}" class="fav-form" data-name-id="{{ n.id }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="fav-btn flex items-center gap-2 text-sm font-bold text-on-surface-variant hover:text-secondary transition-colors" data-fav="false">
+              <span class="material-symbols-outlined text-sm">star</span>
+              Favorite
+            </button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <footer class="mt-12 pb-12 border-t border-surface-container pt-8 text-center">
+      <p class="text-xs text-on-surface-variant/60 uppercase tracking-[0.3em]">Institutional Grade Intelligence • Proprietary LaunchPad Module</p>
+    </footer>
+
+  </div>
+</main>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.fav-form').forEach(form => {
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const resp = await fetch(form.action, {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(new FormData(form)),
+    });
+    if (resp.ok) location.reload();
+  });
+});
+</script>
+{% endblock %}

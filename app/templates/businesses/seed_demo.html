@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Generate Demo Business - LaunchPad{% endblock %}
+
+{% block body %}
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface flex flex-col py-6 px-4 z-50 overflow-y-auto" style="border-right: 1px solid #eceef0;">
+  <div class="mb-10 px-2">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary">
+        <span class="material-symbols-outlined">store</span>
+      </div>
+      <div>
+        <h2 class="font-bold text-primary leading-tight" style="font-family:'Manrope',sans-serif;">Businesses</h2>
+        <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Management Portal</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="flex-1 space-y-1 text-sm">
+    <a href="{{ url_for('businesses.list_businesses') }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg">
+      <span class="material-symbols-outlined">domain</span>
+      Entity Management
+    </a>
+    <a href="{{ url_for('businesses.create') }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg">
+      <span class="material-symbols-outlined">add_business</span>
+      Create New Entity
+    </a>
+    <a href="{{ url_for('businesses.news') }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg">
+      <span class="material-symbols-outlined">newspaper</span>
+      Sector News
+    </a>
+    <a href="{{ url_for('businesses.seed_demo') }}" class="flex items-center gap-3 bg-white text-primary rounded-lg px-4 py-3 shadow-sm font-semibold">
+      <span class="material-symbols-outlined">auto_awesome</span>
+      Generate Demo
+    </a>
+  </nav>
+
+  <div class="mt-auto pt-6 border-t border-slate-100 space-y-1">
+    <a href="{{ url_for('home.dashboard') }}" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-primary transition-colors rounded-lg text-sm">
+      <span class="material-symbols-outlined text-xl">home</span>
+      Dashboard
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}" style="margin:0;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-error transition-colors w-full text-left text-sm rounded-lg">
+        <span class="material-symbols-outlined text-xl">logout</span>
+        Sign Out
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="ml-64 min-h-screen">
+  <header class="w-full sticky top-0 z-40 bg-white/80 backdrop-blur-xl px-8 h-16 flex justify-between items-center" style="border-bottom: 1px solid #eceef0;">
+    <span class="font-bold text-primary" style="font-family:'Manrope',sans-serif;">Generate Demo Business</span>
+    <div class="flex items-center gap-3">
+      <a href="{{ url_for('profile.view') }}">
+        <span class="material-symbols-outlined text-slate-400 hover:text-primary cursor-pointer transition-colors">account_circle</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="max-w-3xl mx-auto px-8 py-10">
+    <div class="mb-8">
+      <h1 class="text-4xl font-extrabold text-primary tracking-tight font-['Manrope']">Generate a Demo Business</h1>
+      <p class="text-slate-500 mt-2">
+        Instantly populate a fully-filled business profile - great for exploring features without filling out every field manually.
+      </p>
+    </div>
+
+    <div class="bg-white rounded-xl border border-outline-variant/40 p-6 shadow-sm">
+      <form method="POST" action="{{ url_for('businesses.seed_demo') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div>
+          <label for="sector_slug" class="block text-sm font-semibold text-slate-700">Business Category</label>
+          <select id="sector_slug" name="sector_slug" class="mt-2 w-full rounded-md border border-outline-variant/40 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+            <option value="">- Random (surprise me) -</option>
+            {% set sector_labels = {
+              'technology':     'Technology / SaaS',
+              'food_beverage':  'Food & Beverage',
+              'retail':         'Retail / E-commerce',
+              'health_wellness':'Health & Wellness',
+              'education':      'Education / EdTech',
+              'finance':        'Finance / Fintech',
+              'real_estate':    'Real Estate',
+              'fitness':        'Fitness & Sports',
+              'consulting':     'Consulting / Professional Services',
+              'fashion':        'Fashion & Apparel',
+              'beauty':         'Beauty & Cosmetics',
+              'entertainment':  'Entertainment / Media',
+              'nonprofit':      'Nonprofit / Social Impact',
+            } %}
+            {% for slug in sectors %}
+              <option value="{{ slug }}">{{ sector_labels.get(slug, slug.replace('_', ' ').title()) }}</option>
+            {% endfor %}
+          </select>
+          <p class="mt-2 text-xs text-slate-400">
+            Each category has one or more realistic pre-built businesses ready to go. Picking "Random" selects a category at random.
+          </p>
+        </div>
+
+        <div class="mt-5 rounded-lg border border-outline-variant/40 bg-surface-container-low p-4">
+          <p class="text-sm text-slate-600">
+            <strong>What gets created:</strong><br>
+            A fully-populated business profile including name, tagline, description, financials, target market, competitors, marketing channels, goals, products, and a SWOT analysis. The business will be set as your active business automatically.
+          </p>
+        </div>
+
+        <div class="mt-5 flex flex-wrap gap-3">
+          <button type="submit" class="inline-flex items-center justify-center px-5 py-2.5 rounded-md bg-primary text-on-primary text-sm font-semibold hover:opacity-90">Generate Demo Business</button>
+          <a href="{{ url_for('businesses.list_businesses') }}" class="inline-flex items-center justify-center px-5 py-2.5 rounded-md border border-outline-variant/40 text-slate-600 text-sm font-semibold hover:text-primary hover:border-primary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock %}

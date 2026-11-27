@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}New Business Entity — LaunchPad{% endblock %}
+
+{% block body %}
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface flex flex-col py-6 px-4 z-50 overflow-y-auto" style="border-right: 1px solid #eceef0;">
+  <div class="mb-10 px-2">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary">
+        <span class="material-symbols-outlined">store</span>
+      </div>
+      <div>
+        <h2 class="font-bold text-primary leading-tight" style="font-family:'Manrope',sans-serif;">Businesses</h2>
+        <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Management Portal</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1 text-sm">
+    <a href="{{ url_for('businesses.list_businesses') }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg">
+      <span class="material-symbols-outlined">domain</span> Entity Management
+    </a>
+    <a href="{{ url_for('businesses.create') }}" class="flex items-center gap-3 bg-white text-primary rounded-lg px-4 py-3 shadow-sm font-semibold">
+      <span class="material-symbols-outlined">add_business</span> Create New Entity
+    </a>
+    <a href="{{ url_for('businesses.news') }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg">
+      <span class="material-symbols-outlined">newspaper</span> Sector News
+    </a>
+    {% if active_business %}
+    <a href="{{ url_for('businesses.info', business_id=active_business.id) }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg">
+      <span class="material-symbols-outlined">info</span> Business Information
+    </a>
+    {% endif %}
+  </nav>
+  <div class="mt-auto pt-6 border-t border-slate-100 space-y-1">
+    <a href="{{ url_for('home.dashboard') }}" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-primary transition-colors rounded-lg text-sm">
+      <span class="material-symbols-outlined text-xl">home</span> Dashboard
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}" style="margin:0;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-error transition-colors w-full text-left text-sm rounded-lg">
+        <span class="material-symbols-outlined text-xl">logout</span> Sign Out
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Main Content Canvas -->
+<main class="ml-64 min-h-screen bg-surface">
+  <div class="max-w-5xl mx-auto p-12">
+    <div class="flex gap-12">
+      <!-- Form Section -->
+      <div class="flex-1">
+        <header class="mb-12">
+          <div class="flex items-center gap-2 text-secondary mb-2">
+            <span class="material-symbols-outlined text-sm" style="font-variation-settings:'FILL' 1;">shield</span>
+            <span class="text-xs font-medium tracking-wider uppercase">Secure Entity Registration</span>
+          </div>
+          <h1 class="text-5xl font-bold tracking-tight text-primary leading-tight" style="font-family:'Manrope',sans-serif;">New Business Entity</h1>
+          <p class="text-on-surface-variant max-w-lg mt-4 leading-relaxed">
+            Configure your structural foundation. Start with the basics — you can fill in the details later.
+          </p>
+        </header>
+
+        <!-- Step Indicator -->
+        <div class="flex items-center gap-4 mb-10">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center text-xs font-bold">1</div>
+            <span class="text-sm font-semibold text-primary">Details</span>
+          </div>
+          <div class="h-px w-12 bg-outline-variant/30"></div>
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center text-xs font-bold">2</div>
+            <span class="text-sm font-medium text-on-surface-variant">Information</span>
+          </div>
+          <div class="h-px w-12 bg-outline-variant/30"></div>
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center text-xs font-bold">3</div>
+            <span class="text-sm font-medium text-on-surface-variant">Launch</span>
+          </div>
+        </div>
+
+        <div class="bg-surface-container-low rounded-xl p-1">
+          <div class="bg-surface-container-lowest rounded-xl p-10 shadow-sm">
+            <form method="POST" action="{{ url_for('businesses.create') }}" novalidate class="space-y-8">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+              <!-- Business Name -->
+              <div class="space-y-2">
+                <label for="name" class="block text-xs font-bold text-primary tracking-wider uppercase">Legal Business Name <span class="text-error">*</span></label>
+                <input type="text" id="name" name="name" required autofocus
+                  value="{{ request.form.get('name', '') }}"
+                  class="w-full bg-surface-container-highest border-none rounded-md py-4 px-5 text-on-surface placeholder:text-outline focus:ring-2 focus:ring-primary/30 focus:outline-none"
+                  placeholder="e.g. Acme Bakery Co."/>
+              </div>
+
+              <div class="grid grid-cols-2 gap-8">
+                <!-- Sector -->
+                <div class="space-y-2">
+                  <label for="sector_id" class="block text-xs font-bold text-primary tracking-wider uppercase">Industry / Sector</label>
+                  <div class="relative">
+                    <select id="sector_id" name="sector_id"
+                      class="w-full appearance-none bg-surface-container-highest border-none rounded-md py-4 px-5 text-on-surface focus:ring-2 focus:ring-primary/30 focus:outline-none pr-12">
+                      <option value="">— Select a sector —</option>
+                      {% for sector in sectors %}
+                      <option value="{{ sector.id }}" {% if request.form.get('sector_id') == sector.id|string %}selected{% endif %}>
+                        {{ sector.name }}
+                      </option>
+                      {% endfor %}
+                    </select>
+                    <span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-outline">expand_more</span>
+                  </div>
+                </div>
+
+                <!-- Status -->
+                <div class="space-y-2">
+                  <label for="status" class="block text-xs font-bold text-primary tracking-wider uppercase">Current Stage</label>
+                  <div class="relative">
+                    <select id="status" name="status"
+                      class="w-full appearance-none bg-surface-container-highest border-none rounded-md py-4 px-5 text-on-surface focus:ring-2 focus:ring-primary/30 focus:outline-none pr-12">
+                      {% for val, label in [
+                        ('idea', 'Idea — Still in planning'),
+                        ('pre_launch', 'Pre-Launch — Getting ready'),
+                        ('launched', 'Launched — Already operating'),
+                        ('growing', 'Growing — Scaling up'),
+                        ('paused', 'Paused'),
+                        ('closed', 'Closed'),
+                      ] %}
+                      <option value="{{ val }}" {% if request.form.get('status', 'idea') == val %}selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                    <span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-outline">expand_more</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-6 flex items-center justify-between gap-4">
+                <a href="{{ url_for('businesses.list_businesses') }}" class="text-primary font-semibold hover:bg-surface-container-low px-8 py-3 rounded-md transition-all">Cancel</a>
+                <button type="submit" class="bg-primary text-on-primary px-10 py-3 rounded-md font-bold shadow-md hover:opacity-90 transition-all active:scale-95 flex items-center gap-2">
+                  Create Business <span class="material-symbols-outlined text-lg">arrow_forward</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar Widget -->
+      <aside class="w-72 space-y-6 pt-32">
+        <div class="bg-primary-container rounded-xl p-8 text-white relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-secondary/10 rounded-full -mr-16 -mt-16"></div>
+          <div class="relative z-10">
+            <h3 class="text-base font-bold mb-4" style="font-family:'Manrope',sans-serif;">Getting Started</h3>
+            <p class="text-xs text-on-primary-container leading-relaxed opacity-80">
+              Create your entity with just a name. You can add detailed financial information, products, and team members anytime from the Business Information page.
+            </p>
+          </div>
+        </div>
+        <div class="bg-surface-container-low rounded-xl p-6 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-secondary/10 flex items-center justify-center">
+              <span class="material-symbols-outlined text-secondary" style="font-variation-settings:'FILL' 1;">lightbulb</span>
+            </div>
+            <h4 class="font-bold text-primary text-sm">Strategic Tips</h4>
+          </div>
+          <p class="text-xs text-on-surface-variant leading-relaxed">Use your exact legal business name as it appears on your registration documents to ensure smooth verification.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}{{ biz.name }} — Business Advisor{% endblock %}
+
+{% block body %}
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface flex flex-col py-6 px-4 z-50 overflow-y-auto" style="border-right: 1px solid #eceef0;">
+  <div class="mb-10 px-2">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary">
+        <span class="material-symbols-outlined">store</span>
+      </div>
+      <div>
+        <h2 class="font-bold text-primary leading-tight" style="font-family:'Manrope',sans-serif;">{{ biz.name }}</h2>
+        <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Business Advisor</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1 text-sm">
+    <a href="{{ url_for('businesses.list_businesses') }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg">
+      <span class="material-symbols-outlined">domain</span> All Businesses
+    </a>
+    <a href="#" class="flex items-center gap-3 bg-white text-primary rounded-lg px-4 py-3 shadow-sm font-semibold">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">smart_toy</span> Business Advisor
+    </a>
+    <a href="{{ url_for('businesses.info', business_id=biz.id) }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg">
+      <span class="material-symbols-outlined">info</span> Business Info
+    </a>
+  </nav>
+  <div class="mt-auto pt-6 border-t border-slate-100 space-y-1">
+    <a href="{{ url_for('home.dashboard') }}" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-primary transition-colors rounded-lg text-sm">
+      <span class="material-symbols-outlined text-xl">home</span> Dashboard
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}" style="margin:0;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-error transition-colors w-full text-left text-sm rounded-lg">
+        <span class="material-symbols-outlined text-xl">logout</span> Sign Out
+      </button>
+    </form>
+  </div>
+</aside>
+
+<main class="ml-64 min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="w-full h-16 flex justify-between items-center px-8 bg-surface sticky top-0 z-40" style="border-bottom:1px solid #eceef0;">
+    <div class="flex items-center gap-4">
+      <span class="text-lg font-bold tracking-tight text-primary" style="font-family:'Manrope',sans-serif;">Business AI</span>
+    </div>
+    <div class="flex items-center gap-4 text-slate-500">
+      <label class="flex items-center gap-1.5 text-xs text-slate-500 cursor-pointer select-none">
+        <input type="checkbox" id="tts-toggle" checked class="w-3.5 h-3.5 accent-secondary">
+        Voice
+      </label>
+      <div class="text-sm">
+        <span class="font-medium text-primary">{{ biz.name }}</span>
+        <span class="text-slate-400 ml-2">·</span>
+        <span id="chatbot-completeness" class="ml-2 font-bold {% if biz.data_completeness_score >= 80 %}text-secondary{% else %}text-primary{% endif %}">{{ biz.data_completeness_score | int }}%</span>
+        <span class="text-slate-400 text-xs ml-1">complete</span>
+      </div>
+      <a href="{{ url_for('businesses.info', business_id=biz.id) }}" class="p-2 hover:bg-surface-container-low rounded-md transition-colors text-xs font-medium text-primary">← Profile</a>
+    </div>
+    <audio id="tts-audio" style="display:none;"></audio>
+  </header>
+
+  <!-- Chat Content -->
+  <section class="flex-1 flex flex-col max-w-4xl mx-auto w-full px-8 pt-8 pb-40">
+    <!-- Profile Progress Header -->
+    <div class="mb-10 bg-surface-container-low p-7 rounded-xl relative overflow-hidden">
+      <div class="relative z-10">
+        <div class="flex justify-between items-end mb-4">
+          <div>
+            <h3 class="font-bold text-primary text-lg" style="font-family:'Manrope',sans-serif;">Business Profile Setup</h3>
+            <p class="text-sm text-on-surface-variant mt-1">
+              {% if conv.mode == 'suggestion' %}
+                Profile complete — ask me anything about your business
+              {% else %}
+                {{ missing_count }} profile field{{ 's' if missing_count != 1 else '' }} still to fill in
+              {% endif %}
+            </p>
+          </div>
+          <span class="font-extrabold text-3xl text-primary" style="font-family:'Manrope',sans-serif;">{{ biz.data_completeness_score | int }}%</span>
+        </div>
+        <div class="w-full bg-surface-container-highest h-2 rounded-full overflow-hidden">
+          <div class="h-full rounded-full {% if biz.data_completeness_score >= 80 %}bg-secondary{% else %}bg-primary{% endif %}"
+               style="width: {{ biz.data_completeness_score }}%"></div>
+        </div>
+      </div>
+      <div class="absolute -right-8 -top-8 w-32 h-32 bg-primary/5 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- Upload Strip -->
+    <div class="mb-8 bg-surface-container-low border-2 border-dashed border-outline-variant rounded-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <p class="font-semibold text-primary text-sm">Have a business plan or pitch deck?</p>
+        <p class="text-xs text-on-surface-variant mt-1">Upload PDF or DOCX — I'll read it and fill in your profile automatically.</p>
+      </div>
+      <button type="button" id="upload-btn" class="px-5 py-2.5 bg-primary text-on-primary text-sm font-semibold rounded-md hover:opacity-90 transition-all whitespace-nowrap flex items-center gap-2">
+        <span class="material-symbols-outlined text-sm">cloud_upload</span> Upload File
+      </button>
+      <input type="file" id="upload-input" accept=".pdf,.docx" style="display:none;">
+    </div>
+
+    <!-- Chat Messages -->
+    <div class="space-y-6" id="chatbot-messages">
+      {% if not conv.messages %}
+      <div class="flex gap-4">
+        <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center text-primary">
+          <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">smart_toy</span>
+        </div>
+        <div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm border-l-4 border-primary max-w-2xl">
+          <p class="text-on-surface leading-relaxed">
+            Welcome to the <strong>Business Advisor</strong>. I'm here to help you optimize your business profile and provide data-driven insights.
+            {% if missing_count > 0 %}
+            <br/><br/>You still have <strong>{{ missing_count }}</strong> profile field{{ 's' if missing_count != 1 else '' }} to fill in. Let's get started!
+            {% else %}
+            <br/><br/>Your profile looks great! Ask me anything — marketing ideas, growth strategies, funding advice, or anything else.
+            {% endif %}
+          </p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Fixed Input Bar -->
+  <div class="fixed bottom-0 left-64 right-0 p-6 bg-surface/80 backdrop-blur-md z-30" style="border-top:1px solid #eceef0;">
+    <div class="max-w-3xl mx-auto">
+      <form id="chatbot-form"
+            data-message-url="{{ url_for('businesses.chatbot_message', business_id=biz.id) }}"
+            data-upload-url="{{ url_for('businesses.chatbot_upload', business_id=biz.id) }}"
+            data-history-url="{{ url_for('businesses.chatbot_history', business_id=biz.id) }}">
+        <input type="hidden" id="chatbot-csrf-token" value="{{ csrf_token() }}">
+        <div class="relative bg-surface-container-lowest rounded-2xl overflow-hidden" style="box-shadow:0 -10px 40px rgba(0,0,0,0.03); ring:1px solid rgba(0,0,0,0.05);">
+          <div class="flex items-end p-3 gap-2">
+            <div class="flex flex-col gap-1 p-1">
+              <button type="button" id="attach-btn" class="p-2 text-slate-400 hover:text-primary transition-colors">
+                <span class="material-symbols-outlined">attach_file</span>
+              </button>
+            </div>
+            <input type="text" id="chatbot-input"
+              class="flex-1 border-none focus:ring-0 py-4 px-2 text-on-surface bg-transparent placeholder:text-slate-400 text-sm"
+              placeholder="{{ 'Ask for advice or type your answer…' if conv.mode == 'suggestion' else 'Type your answer…' }}"
+              autocomplete="off" autofocus/>
+            <div class="p-2">
+              <button type="submit" class="h-12 w-12 bg-primary text-on-primary rounded-xl flex items-center justify-center active:scale-90 transition-transform shadow-lg">
+                <span class="material-symbols-outlined" style="font-variation-settings:'wght' 600;">arrow_upward</span>
+              </button>
+            </div>
+          </div>
+          <div class="bg-surface-container-low px-4 py-1.5 flex justify-between items-center" style="border-top:1px solid #f2f4f6;">
+            <div class="flex items-center gap-3">
+              <span id="chatbot-mode" class="text-[10px] text-slate-400 flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs">bolt</span>
+                {{ 'Advice Mode' if conv.mode == 'suggestion' else 'Profile Builder' }}
+              </span>
+              <span class="text-[10px] text-slate-400 flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs">security</span> Encrypted
+              </span>
+            </div>
+          </div>
+        </div>
+        <p class="text-center text-[10px] text-slate-400 mt-2 uppercase tracking-widest">AI can make mistakes. Verify critical decisions.</p>
+      </form>
+    </div>
+  </div>
+</main>
+
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% block title %}{{ biz.name }} - LaunchPad{% endblock %}
+
+{% block body %}
+<div class="bg-surface text-on-surface antialiased min-h-screen flex">
+
+<!-- Funder Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 glass-sidebar flex flex-col py-6 px-4 gap-2 z-50">
+  <div class="mb-8 px-4">
+    <h1 class="text-2xl font-bold text-primary tracking-tighter font-['Manrope']">LaunchPad</h1>
+    <p class="text-[10px] uppercase tracking-widest text-slate-500 font-semibold mt-1">Investor Portal</p>
+  </div>
+  <nav class="flex flex-col gap-1 flex-grow">
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.dashboard') }}">
+      <span class="material-symbols-outlined">dashboard</span>
+      <span class="text-sm">Dashboard</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-primary font-bold border-l-4 border-secondary pl-4 bg-surface-container-low transition-all duration-300" href="{{ url_for('funder.discover') }}">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">explore</span>
+      <span class="text-sm">Discover</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('negotiation.my_offers') }}">
+      <span class="material-symbols-outlined">mail</span>
+      <span class="text-sm">My Offers</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.investments') }}">
+      <span class="material-symbols-outlined">account_balance_wallet</span>
+      <span class="text-sm">My Investments</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.profile') }}">
+      <span class="material-symbols-outlined">person</span>
+      <span class="text-sm">My Profile</span>
+    </a>
+  </nav>
+  <div class="mt-auto flex flex-col gap-1 pt-6 border-t border-outline-variant/15">
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all" href="{{ url_for('home.dashboard') }}">
+      <span class="material-symbols-outlined">home</span>
+      <span class="text-sm">Home</span>
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="w-full flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-error hover:bg-error-container/20 rounded-md transition-all">
+        <span class="material-symbols-outlined">logout</span>
+        <span class="text-sm">Sign Out</span>
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="ml-64 flex-1 min-h-screen p-8 lg:p-12">
+  <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-10">
+    <div>
+      <h1 class="text-4xl font-extrabold text-primary tracking-tight font-['Manrope']">{{ biz.name }}</h1>
+      {% if biz.sector %}<p class="text-on-surface-variant mt-2">{{ biz.sector.name }}</p>{% endif %}
+    </div>
+    <div class="flex flex-wrap gap-2 items-center">
+      {% if fp %}
+      <button class="px-3 py-2 rounded-md border border-outline-variant/40 text-sm font-semibold text-slate-600 hover:text-primary hover:border-primary transition-colors watchlist-btn"
+              data-biz-id="{{ biz.id }}"
+              data-in-watchlist="{{ 'true' if biz.id in watchlist_ids else 'false' }}">
+        {% if biz.id in watchlist_ids %}* Watching{% else %}+ Watch{% endif %}
+      </button>
+      {% endif %}
+      {% if biz.is_public %}
+      <a href="{{ url_for('negotiation.make_offer', business_id=biz.id) }}" class="px-4 py-2 rounded-md bg-secondary text-on-secondary text-sm font-semibold hover:opacity-90">Make Offer</a>
+      {% endif %}
+      <a href="{{ url_for('funder.discover') }}" class="px-4 py-2 rounded-md border border-outline-variant/40 text-sm font-semibold text-slate-600 hover:text-primary hover:border-primary transition-colors">Back</a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Left Column -->
+    <div class="lg:col-span-2 flex flex-col gap-6">
+      <div class="bg-white rounded-xl border border-outline-variant/40 p-6 shadow-sm">
+        <div class="flex items-center justify-between gap-3 flex-wrap mb-4">
+          <h2 class="text-xl font-bold text-primary">Overview</h2>
+          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-surface-container-low text-slate-600">{{ biz.status | replace('_',' ') | title }}</span>
+        </div>
+        {% if biz.tagline %}<p class="text-sm italic text-slate-500 mb-3">{{ biz.tagline }}</p>{% endif %}
+        {% if biz.description %}<p class="text-sm text-slate-700 leading-relaxed">{{ biz.description }}</p>{% endif %}
+
+        <div class="mt-4 pt-4 border-t border-outline-variant/40 flex flex-wrap gap-6 text-sm text-slate-600">
+          {% if biz.num_employees %}
+          <div>
+            <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Employees</div>
+            <div class="font-semibold">{{ biz.num_employees }}</div>
+          </div>
+          {% endif %}
+          {% if biz.founding_date %}
+          <div>
+            <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Founded</div>
+            <div class="font-semibold">{{ biz.founding_date.strftime('%b %Y') }}</div>
+          </div>
+          {% endif %}
+          {% if biz.city or biz.state %}
+          <div>
+            <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Location</div>
+            <div class="font-semibold">{{ [biz.city, biz.state] | select | join(', ') }}</div>
+          </div>
+          {% endif %}
+          {% if biz.geographic_scope %}
+          <div>
+            <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Scope</div>
+            <div class="font-semibold">{{ biz.geographic_scope | title }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-outline-variant/40 p-6 shadow-sm">
+        <h3 class="text-lg font-bold text-primary mb-4">Financials</h3>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm text-slate-600">
+          {% if biz.annual_revenue_projection %}
+          <div>
+            <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Annual Rev (Proj)</div>
+            <div class="font-semibold">${{ '{:,.0f}'.format(biz.annual_revenue_projection) }}</div>
+          </div>
+          {% endif %}
+          {% if biz.revenue_projection_year1 %}
+          <div>
+            <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Year 1 Rev</div>
+            <div class="font-semibold">${{ '{:,.0f}'.format(biz.revenue_projection_year1) }}</div>
+          </div>
+          {% endif %}
+          {% if biz.revenue_projection_year3 %}
+          <div>
+            <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Year 3 Rev</div>
+            <div class="font-semibold">${{ '{:,.0f}'.format(biz.revenue_projection_year3) }}</div>
+          </div>
+          {% endif %}
+          {% if biz.revenue_projection_year5 %}
+          <div>
+            <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Year 5 Rev</div>
+            <div class="font-semibold">${{ '{:,.0f}'.format(biz.revenue_projection_year5) }}</div>
+          </div>
+          {% endif %}
+          {% if biz.monthly_operating_expenses %}
+          <div>
+            <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Monthly Opex</div>
+            <div class="font-semibold">${{ '{:,.0f}'.format(biz.monthly_operating_expenses) }}</div>
+          </div>
+          {% endif %}
+          {% if biz.funding_needed and biz.funding_needed > 0 %}
+          <div>
+            <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Funding Needed</div>
+            <div class="font-semibold text-primary">${{ '{:,.0f}'.format(biz.funding_needed) }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if biz.unique_value_proposition or biz.competitive_advantage %}
+      <div class="bg-white rounded-xl border border-outline-variant/40 p-6 shadow-sm">
+        <h3 class="text-lg font-bold text-primary mb-4">Value Proposition</h3>
+        {% if biz.unique_value_proposition %}
+        <p class="text-sm text-slate-700 leading-relaxed mb-3">{{ biz.unique_value_proposition }}</p>
+        {% endif %}
+        {% if biz.competitive_advantage %}
+        <p class="text-sm text-slate-500 leading-relaxed">{{ biz.competitive_advantage }}</p>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Right Column -->
+    <div class="flex flex-col gap-6">
+      {% if biz.equity_listing_active %}
+      <div class="bg-white rounded-xl border border-primary/30 p-6 shadow-sm">
+        <div class="flex items-center gap-2 mb-4">
+          <h3 class="text-lg font-bold text-primary">Equity Available</h3>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary/10 text-primary">Active</span>
+        </div>
+        {% if biz.equity_pct_available %}
+        <div class="mb-3">
+          <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Stake Offered</div>
+          <div class="text-2xl font-extrabold text-primary">{{ biz.equity_pct_available }}%</div>
+        </div>
+        {% endif %}
+        {% if biz.equity_asking_price %}
+        <div class="mb-4">
+          <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Asking Price</div>
+          <div class="text-lg font-semibold">${{ '{:,.0f}'.format(biz.equity_asking_price) }}</div>
+        </div>
+        {% endif %}
+        {% if biz.equity_ai_valuation_low and biz.equity_ai_valuation_high %}
+        <div class="mb-4 rounded-lg border border-outline-variant/40 bg-surface-container-low p-3">
+          <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">AI Valuation Range</div>
+          <div class="text-sm font-semibold">${{ '{:,.0f}'.format(biz.equity_ai_valuation_low) }} - ${{ '{:,.0f}'.format(biz.equity_ai_valuation_high) }}</div>
+        </div>
+        {% endif %}
+        <a href="{{ url_for('negotiation.make_offer', business_id=biz.id) }}" class="block text-center px-4 py-2 rounded-md bg-primary text-on-primary text-sm font-semibold hover:opacity-90">Make Offer</a>
+      </div>
+      {% endif %}
+
+      <div class="bg-white rounded-xl border border-outline-variant/40 p-6 shadow-sm">
+        <h3 class="text-lg font-bold text-primary mb-3">Business Owner</h3>
+        {% set owner = biz.owner %}
+        <div class="text-sm font-semibold text-slate-700">{{ owner.full_name }}</div>
+        {% if owner.settings and owner.settings.show_email_publicly %}
+        <div class="text-xs text-slate-500 mt-1">{{ owner.email }}</div>
+        {% endif %}
+        {% if biz.website_url %}
+        <a href="{{ biz.website_url }}" target="_blank" rel="noopener" class="inline-block text-sm text-primary font-semibold mt-3">Visit Website</a>
+        {% endif %}
+
+        {% set has_social = owner.social_instagram or owner.social_linkedin or owner.social_twitter or owner.social_tiktok or owner.social_facebook or owner.social_website %}
+        {% if has_social %}
+        <div class="flex flex-wrap gap-2 mt-3">
+          {% if owner.social_instagram %}<a href="{{ owner.social_instagram }}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs text-slate-600 hover:text-primary hover:border-primary">Instagram</a>{% endif %}
+          {% if owner.social_linkedin %}<a href="{{ owner.social_linkedin }}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs text-slate-600 hover:text-primary hover:border-primary">LinkedIn</a>{% endif %}
+          {% if owner.social_twitter %}<a href="{{ owner.social_twitter }}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs text-slate-600 hover:text-primary hover:border-primary">Twitter</a>{% endif %}
+          {% if owner.social_tiktok %}<a href="{{ owner.social_tiktok }}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs text-slate-600 hover:text-primary hover:border-primary">TikTok</a>{% endif %}
+          {% if owner.social_facebook %}<a href="{{ owner.social_facebook }}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs text-slate-600 hover:text-primary hover:border-primary">Facebook</a>{% endif %}
+          {% if owner.social_website %}<a href="{{ owner.social_website }}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs text-slate-600 hover:text-primary hover:border-primary">Website</a>{% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      {% set has_biz_social = biz.social_media_instagram or biz.social_media_linkedin or biz.social_media_twitter or biz.social_media_tiktok or biz.social_media_facebook %}
+      {% if has_biz_social or biz.website_url %}
+      <div class="bg-white rounded-xl border border-outline-variant/40 p-6 shadow-sm">
+        <h3 class="text-lg font-bold text-primary mb-3">Business Links</h3>
+        <div class="flex flex-wrap gap-2">
+          {% if biz.website_url %}<a href="{{ biz.website_url }}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs text-slate-600 hover:text-primary hover:border-primary">Website</a>{% endif %}
+          {% if biz.social_media_instagram %}<a href="{{ biz.social_media_instagram }}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs text-slate-600 hover:text-primary hover:border-primary">Instagram</a>{% endif %}
+          {% if biz.social_media_linkedin %}<a href="{{ biz.social_media_linkedin }}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs text-slate-600 hover:text-primary hover:border-primary">LinkedIn</a>{% endif %}
+          {% if biz.social_media_twitter %}<a href="{{ biz.social_media_twitter }}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs text-slate-600 hover:text-primary hover:border-primary">Twitter</a>{% endif %}
+          {% if biz.social_media_tiktok %}<a href="{{ biz.social_media_tiktok }}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs text-slate-600 hover:text-primary hover:border-primary">TikTok</a>{% endif %}
+          {% if biz.social_media_facebook %}<a href="{{ biz.social_media_facebook }}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs text-slate-600 hover:text-primary hover:border-primary">Facebook</a>{% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const WATCHLIST_URL = "{{ url_for('funder.watchlist_toggle') }}";
+const CSRF = "{{ csrf_token() }}";
+document.querySelectorAll('.watchlist-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const bizId = btn.dataset.bizId;
+    const fd = new FormData();
+    fd.append('business_id', bizId);
+    fd.append('csrf_token', CSRF);
+    const res = await fetch(WATCHLIST_URL, {method:'POST', body:fd});
+    const data = await res.json();
+    btn.dataset.inWatchlist = data.in_watchlist ? 'true' : 'false';
+    btn.textContent = data.in_watchlist ? '* Watching' : '+ Watch';
+  });
+});
+</script>
+{% endblock %}

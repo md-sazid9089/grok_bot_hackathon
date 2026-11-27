@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+{% block title %}Risk Analysis - {{ biz.name }}{% endblock %}
+
+{% block body %}
+
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface flex flex-col py-6 px-4 z-50 overflow-y-auto" style="border-right: 1px solid #eceef0;">
+  <div class="mb-10 px-2">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary">
+        <span class="material-symbols-outlined">architecture</span>
+      </div>
+      <div>
+        <h2 class="font-bold text-primary leading-tight" style="font-family:'Manrope',sans-serif;">Planning</h2>
+        <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Strategy Module</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1 text-sm">
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('planning.swot') }}">
+      <span class="material-symbols-outlined">analytics</span>
+      SWOT Analysis
+    </a>
+    <a class="flex items-center gap-3 bg-white text-primary rounded-lg px-4 py-3 shadow-sm font-semibold" href="{{ url_for('planning.risk') }}">
+      <span class="material-symbols-outlined">security</span>
+      Risk Matrix
+    </a>
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('planning.investment') }}">
+      <span class="material-symbols-outlined">trending_up</span>
+      Investment Opportunities
+    </a>
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg" href="{{ url_for('planning.action_items') }}">
+      <span class="material-symbols-outlined">map</span>
+      Action Roadmap
+    </a>
+  </nav>
+  <div class="mt-auto pt-6 border-t border-slate-100 space-y-1">
+    <a class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-primary transition-colors rounded-lg text-sm" href="{{ url_for('home.dashboard') }}">
+      <span class="material-symbols-outlined text-xl">home</span>
+      Dashboard
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-error transition-colors w-full text-left text-sm rounded-lg">
+        <span class="material-symbols-outlined text-xl">logout</span>
+        Sign Out
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Main Content Canvas -->
+<main class="ml-64 min-h-screen">
+  <!-- Header -->
+  <header class="w-full sticky top-0 z-40 bg-white/80 backdrop-blur-xl px-8 h-16 flex justify-between items-center" style="border-bottom: 1px solid #eceef0;">
+    <span class="font-bold text-primary" style="font-family:'Manrope',sans-serif;">Risk Analysis</span>
+    <div class="flex items-center gap-3">
+      <a href="{{ url_for('profile.view') }}"><span class="material-symbols-outlined text-slate-400 hover:text-primary cursor-pointer transition-colors">account_circle</span></a>
+    </div>
+  </header>
+  <div class="max-w-6xl mx-auto pb-12 px-12 pt-8">
+
+    <!-- Header Section -->
+    <div class="flex justify-between items-end mb-12">
+      <div>
+        <h1 class="text-[3.5rem] font-bold leading-tight tracking-tight text-primary mb-2 -ml-1 font-['Manrope']">Risk Analysis</h1>
+        <p class="text-on-surface-variant max-w-2xl leading-relaxed font-['Inter']">
+          {{ biz.name }} — A multidimensional evaluation of vulnerabilities and strategic safeguards.
+        </p>
+      </div>
+      <form method="POST" action="{{ url_for('planning.risk_generate') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="flex items-center gap-2 bg-secondary text-on-secondary px-6 py-3 rounded-md font-bold text-sm shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all">
+          <span class="material-symbols-outlined text-lg">refresh</span>
+          {% if risk and biz.profile_dirty %}Recalculate with Latest Profile
+          {% elif risk %}Regenerate Analysis
+          {% else %}Generate Risk Analysis{% endif %}
+        </button>
+      </form>
+    </div>
+
+    {% if biz.profile_dirty %}
+    <div class="mb-8 px-6 py-3 bg-[#fff4db] text-[#856404] rounded-xl text-sm font-semibold flex items-center gap-2">
+      <span class="material-symbols-outlined text-sm">warning</span>
+      Your business profile changed. Regenerate for up-to-date risk scoring.
+    </div>
+    {% endif %}
+
+    {% if risk %}
+    {% set overall = risk.overall_score|float if risk.overall_score is not none else 0 %}
+    {% set competition = risk.competition_score|float if risk.competition_score is not none else 0 %}
+    {% set proximity = risk.competitor_proximity_score|float if risk.competitor_proximity_score is not none else 0 %}
+    {% set feasibility = risk.feasibility_score|float if risk.feasibility_score is not none else 0 %}
+    {% set roi = risk.roi_progress_score|float if risk.roi_progress_score is not none else 0 %}
+
+    <!-- Bento Grid Risk Layout -->
+    <div class="grid grid-cols-12 gap-6">
+
+      <!-- Overall Risk Score -->
+      <div class="col-span-12 lg:col-span-5 bg-surface-container-lowest rounded-xl p-8 shadow-[0px_20px_40px_rgba(25,28,30,0.06)] flex flex-col justify-between relative overflow-hidden group">
+        <div class="absolute top-0 right-0 w-48 h-48 bg-primary/5 rounded-full -mr-24 -mt-24 transition-transform group-hover:scale-110"></div>
+        <div>
+          <div class="flex items-center gap-2 mb-6">
+            <span class="w-3 h-3 rounded-full bg-secondary"></span>
+            <span class="text-xs font-bold text-primary uppercase tracking-[0.2em]">Total Exposure</span>
+          </div>
+          <div class="flex items-baseline gap-4 mb-2">
+            <span class="text-7xl font-bold text-primary tracking-tighter">{{ '%.2f'|format(overall) }}</span>
+            <span class="text-2xl text-outline font-medium">/ 10</span>
+          </div>
+          <p class="text-sm font-semibold text-on-secondary bg-secondary px-3 py-1 rounded-full inline-block mb-8">
+            {% if overall >= 7 %}High Risk
+            {% elif overall >= 4 %}Moderate Risk Threshold
+            {% else %}Low Risk{% endif %}
+          </p>
+        </div>
+        <div class="space-y-4">
+          <div class="flex justify-between text-xs font-bold text-primary">
+            <span>RISK DISTRIBUTION</span>
+            <span>{{ (overall * 10)|round(0, 'common')|int }}%</span>
+          </div>
+          <div class="w-full h-4 bg-surface-container rounded-full overflow-hidden">
+            <div class="h-full {% if overall >= 7 %}bg-error{% elif overall >= 4 %}bg-gradient-to-r from-secondary to-primary{% else %}bg-secondary{% endif %}" style="width: {{ (overall * 10)|round(0, 'common')|int }}%"></div>
+          </div>
+          <div class="flex justify-between text-[10px] text-outline font-bold">
+            <span>OPTIMISTIC</span>
+            <span>CONSERVATIVE</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Competition Risk -->
+      <div class="col-span-12 md:col-span-6 lg:col-span-3 bg-surface-container-low rounded-xl p-6 hover:bg-white transition-colors duration-300">
+        <div class="flex justify-between items-start mb-6">
+          <div class="p-2 bg-white rounded-lg shadow-sm">
+            <span class="material-symbols-outlined text-primary">leaderboard</span>
+          </div>
+          <span class="text-lg font-bold text-primary">{{ '%.2f'|format(competition) }}</span>
+        </div>
+        <h3 class="text-lg font-bold text-primary mb-2 font-['Manrope']">Competition</h3>
+        <p class="text-xs text-on-surface-variant leading-relaxed mb-6">{{ risk.competition_detail or 'No detail provided.' }}</p>
+        <div class="w-full h-1.5 bg-surface-dim rounded-full">
+          <div class="h-full {% if competition >= 7 %}bg-error{% elif competition >= 4 %}bg-primary{% else %}bg-secondary{% endif %} rounded-full" style="width: {{ (competition * 10)|round(0, 'common')|int }}%"></div>
+        </div>
+      </div>
+
+      <!-- ROI Progress Risk -->
+      <div class="col-span-12 md:col-span-6 lg:col-span-4 bg-surface-container-low rounded-xl p-6 hover:bg-white transition-colors duration-300">
+        <div class="flex justify-between items-start mb-6">
+          <div class="p-2 bg-white rounded-lg shadow-sm">
+            <span class="material-symbols-outlined text-secondary">payments</span>
+          </div>
+          <div class="text-right">
+            <span class="text-lg font-bold text-secondary">{{ '%.2f'|format(roi) }}</span>
+            <p class="text-[10px] font-bold {% if roi >= 7 %}text-error{% elif roi >= 4 %}text-[#856404]{% else %}text-secondary{% endif %} uppercase">
+              {% if roi >= 7 %}High Risk{% elif roi >= 4 %}Moderate{% else %}Low Risk{% endif %}
+            </p>
+          </div>
+        </div>
+        <h3 class="text-lg font-bold text-primary mb-2 font-['Manrope']">ROI Progress</h3>
+        <p class="text-xs text-on-surface-variant leading-relaxed mb-6">{{ risk.roi_detail or 'No detail provided.' }}</p>
+        <div class="w-full h-1.5 bg-surface-dim rounded-full">
+          <div class="h-full {% if roi >= 7 %}bg-error{% elif roi >= 4 %}bg-primary{% else %}bg-secondary{% endif %} rounded-full" style="width: {{ (roi * 10)|round(0, 'common')|int }}%"></div>
+        </div>
+      </div>
+
+      <!-- Analyst Summary -->
+      <div class="col-span-12 lg:col-span-7 bg-surface-container-lowest rounded-xl p-10 shadow-[0px_20px_40px_rgba(25,28,30,0.06)]">
+        <div class="flex items-center gap-3 mb-8">
+          <div class="w-1.5 h-6 bg-primary rounded-full"></div>
+          <h2 class="text-xl font-bold text-primary font-['Manrope']">Analyst Summary</h2>
+        </div>
+        <div class="grid md:grid-cols-2 gap-10">
+          <div>
+            <p class="text-on-surface-variant leading-relaxed mb-6 font-['Inter']">{{ risk.full_report or 'No summary provided.' }}</p>
+          </div>
+          <div class="bg-surface-container-low rounded-xl p-6 border border-outline-variant/15">
+            <div class="flex items-center gap-2 mb-4">
+              <span class="material-symbols-outlined text-primary text-sm" style="font-variation-settings: 'FILL' 1;">security</span>
+              <span class="text-[10px] font-extrabold text-primary tracking-widest uppercase">Analysis Details</span>
+            </div>
+            <ul class="space-y-3">
+              <li class="flex items-start gap-2 text-xs text-on-surface">
+                <span class="material-symbols-outlined text-secondary text-base">check_circle</span>
+                Generated {{ risk.created_at.strftime('%b %d, %Y') if risk.created_at else 'Unknown date' }}
+              </li>
+              <li class="flex items-start gap-2 text-xs text-on-surface">
+                <span class="material-symbols-outlined text-secondary text-base">check_circle</span>
+                Competition: {{ '%.2f'|format(competition) }} / 10
+              </li>
+              <li class="flex items-start gap-2 text-xs text-on-surface">
+                <span class="material-symbols-outlined text-secondary text-base">check_circle</span>
+                Feasibility: {{ '%.2f'|format(feasibility) }} / 10
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Secondary Risks Column -->
+      <div class="col-span-12 lg:col-span-5 grid grid-rows-2 gap-6">
+        <!-- Proximity Risk -->
+        <div class="bg-primary text-white rounded-xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center mb-4">
+              <span class="text-[10px] font-bold tracking-widest uppercase opacity-70">Proximity Risk</span>
+              <span class="material-symbols-outlined opacity-70">location_on</span>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <h3 class="text-3xl font-bold">{{ '%.2f'|format(proximity) }}</h3>
+              <span class="text-xs opacity-60">
+                {% if proximity >= 7 %}High{% elif proximity >= 4 %}Moderate{% else %}Negligible{% endif %}
+              </span>
+            </div>
+            {% if risk.proximity_detail %}
+            <p class="text-xs opacity-70 mt-2 leading-relaxed">{{ risk.proximity_detail }}</p>
+            {% endif %}
+          </div>
+          <div class="w-full h-1 bg-white/20 rounded-full mt-4">
+            <div class="h-full bg-secondary-fixed rounded-full" style="width: {{ (proximity * 10)|round(0, 'common')|int }}%"></div>
+          </div>
+        </div>
+        <!-- Feasibility Risk -->
+        <div class="bg-surface-container-high rounded-xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center mb-4">
+              <span class="text-[10px] font-bold tracking-widest uppercase text-primary/60">Feasibility Risk</span>
+              <span class="material-symbols-outlined text-primary/60">model_training</span>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <h3 class="text-3xl font-bold text-primary">{{ '%.2f'|format(feasibility) }}</h3>
+              <span class="text-xs {% if feasibility >= 7 %}text-error font-bold{% elif feasibility >= 4 %}text-[#856404] font-bold{% else %}text-secondary font-bold{% endif %}">
+                {% if feasibility >= 7 %}High Caution{% elif feasibility >= 4 %}Moderate{% else %}Low Risk{% endif %}
+              </span>
+            </div>
+            {% if risk.feasibility_detail %}
+            <p class="text-xs text-on-surface-variant mt-2 leading-relaxed">{{ risk.feasibility_detail }}</p>
+            {% endif %}
+          </div>
+          <div class="w-full h-1 bg-primary/10 rounded-full mt-4">
+            <div class="h-full {% if feasibility >= 7 %}bg-error{% else %}bg-primary{% endif %} rounded-full" style="width: {{ (feasibility * 10)|round(0, 'common')|int }}%"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="flex flex-col items-center justify-center py-24 text-center">
+      <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mb-6">
+        <span class="material-symbols-outlined text-4xl text-outline">security</span>
+      </div>
+      <h2 class="text-2xl font-bold text-primary mb-3 font-['Manrope']">No Risk Analysis Yet</h2>
+      <p class="text-on-surface-variant max-w-md mb-8 font-['Inter']">
+        Generate a 4-dimension risk review covering competition, proximity, feasibility, and ROI progress.
+      </p>
+      <form method="POST" action="{{ url_for('planning.risk_generate') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="flex items-center gap-2 bg-primary text-on-primary px-8 py-4 rounded-md font-bold text-sm shadow-md hover:opacity-90 transition-all">
+          <span class="material-symbols-outlined">refresh</span>
+          Generate Risk Analysis
+        </button>
+      </form>
+    </div>
+    {% endif %}
+
+  </div>
+</main>
+
+{% endblock %}

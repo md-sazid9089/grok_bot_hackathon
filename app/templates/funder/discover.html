@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+{% block title %}Discover Businesses — LaunchPad{% endblock %}
+
+{% block body %}
+<div class="flex">
+
+<!-- Funder Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 glass-sidebar flex flex-col py-6 px-4 gap-2 z-50">
+  <div class="mb-8 px-4">
+    <h1 class="text-2xl font-bold text-primary tracking-tighter font-['Manrope']">LaunchPad</h1>
+    <p class="text-[10px] uppercase tracking-widest text-slate-500 font-semibold mt-1">Investor Portal</p>
+  </div>
+  <nav class="flex flex-col gap-1 flex-grow">
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.dashboard') }}">
+      <span class="material-symbols-outlined">dashboard</span>
+      <span class="text-sm">Dashboard</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-primary font-bold border-l-4 border-secondary pl-4 bg-surface-container-low transition-all duration-300" href="{{ url_for('funder.discover') }}">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">explore</span>
+      <span class="text-sm">Discover</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.investments') }}">
+      <span class="material-symbols-outlined">account_balance_wallet</span>
+      <span class="text-sm">My Investments</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.sector_leaders') }}">
+      <span class="material-symbols-outlined">leaderboard</span>
+      <span class="text-sm">Sector Leaders</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.profile') }}">
+      <span class="material-symbols-outlined">person</span>
+      <span class="text-sm">My Profile</span>
+    </a>
+  </nav>
+  <div class="mt-auto flex flex-col gap-1 pt-6 border-t border-outline-variant/15">
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all" href="{{ url_for('home.dashboard') }}">
+      <span class="material-symbols-outlined">home</span>
+      <span class="text-sm">Home</span>
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="w-full flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-error hover:bg-error-container/20 rounded-md transition-all">
+        <span class="material-symbols-outlined">logout</span>
+        <span class="text-sm">Sign Out</span>
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="ml-64 flex-1 min-h-screen p-8 lg:p-12">
+
+  <!-- Header -->
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+    <div>
+      <h1 class="text-4xl font-extrabold text-primary tracking-tight font-['Manrope']">Discover Businesses</h1>
+      <p class="text-on-surface-variant mt-2">{{ results['total'] }} businesses found</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="flex h-2 w-2 relative">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+      </span>
+      <span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Live Directory</span>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <form method="GET" action="{{ url_for('funder.discover') }}" class="bg-surface-container-low rounded-xl p-6 mb-10 space-y-4">
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div class="col-span-2 lg:col-span-2">
+        <label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant mb-1.5 block">Search</label>
+        <div class="relative">
+          <input type="text" name="search" value="{{ filters.search }}" placeholder="Name, tagline…" class="w-full bg-surface-container-lowest rounded-md py-2.5 pl-9 pr-4 text-sm focus:ring-2 focus:ring-primary/20 border-0">
+          <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">search</span>
+        </div>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant mb-1.5 block">Sector</label>
+        <select name="sector_id" class="w-full bg-surface-container-lowest rounded-md py-2.5 px-3 text-sm focus:ring-2 focus:ring-primary/20 border-0">
+          <option value="">All Sectors</option>
+          {% for s in sectors %}
+          <option value="{{ s.id }}" {% if filters.sector_id|string == s.id|string %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant mb-1.5 block">Status</label>
+        <select name="status" class="w-full bg-surface-container-lowest rounded-md py-2.5 px-3 text-sm focus:ring-2 focus:ring-primary/20 border-0">
+          <option value="">Any</option>
+          {% for val, label in [('idea','Idea'),('pre_launch','Pre-Launch'),('launched','Launched'),('growing','Growing'),('paused','Paused'),('closed','Closed')] %}
+          <option value="{{ val }}" {% if filters.status == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant mb-1.5 block">Size</label>
+        <select name="size" class="w-full bg-surface-container-lowest rounded-md py-2.5 px-3 text-sm focus:ring-2 focus:ring-primary/20 border-0">
+          <option value="">Any</option>
+          {% for val, label in [('solo','Solo'),('small','Small 2–10'),('medium','Medium 11–50'),('large','Large 50+')] %}
+          <option value="{{ val }}" {% if filters.size == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant mb-1.5 block">Revenue</label>
+        <select name="revenue_band" class="w-full bg-surface-container-lowest rounded-md py-2.5 px-3 text-sm focus:ring-2 focus:ring-primary/20 border-0">
+          <option value="">Any</option>
+          {% for val, label in [('r0','< $50K'),('r50','$50K–$200K'),('r200','$200K–$500K'),('r500','$500K–$1M'),('r1m','$1M–$5M'),('r5m','$5M+')] %}
+          <option value="{{ val }}" {% if filters.revenue_band == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-6">
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant mb-1.5 block">Scope</label>
+        <select name="geographic_scope" class="bg-surface-container-lowest rounded-md py-2.5 px-3 text-sm focus:ring-2 focus:ring-primary/20 border-0 min-w-[140px]">
+          <option value="">Any</option>
+          {% for val, label in [('local','Local'),('regional','Regional'),('national','National'),('international','International')] %}
+          <option value="{{ val }}" {% if filters.geographic_scope == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <label class="flex items-center gap-2 cursor-pointer mt-5">
+        <input type="checkbox" name="seeking_funding" value="1" {% if filters.seeking_funding %}checked{% endif %} class="rounded text-secondary focus:ring-secondary">
+        <span class="text-sm font-medium text-on-surface">Seeking Funding Only</span>
+      </label>
+      <div class="flex items-center gap-3 mt-5 ml-auto">
+        <a href="{{ url_for('funder.discover') }}" class="text-outline font-semibold hover:text-primary transition-colors text-sm">Clear</a>
+        <button type="submit" class="bg-primary text-white px-8 py-2.5 rounded-md font-bold text-sm shadow-md hover:shadow-lg transition-all">
+          Filter
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Results -->
+  {% if results['items'] %}
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+    {% for biz in results['items'] %}
+    <div class="bg-surface-container-lowest rounded-xl p-6 editorial-shadow flex flex-col hover:translate-y-[-4px] transition-transform duration-300">
+      <div class="flex justify-between items-start mb-4">
+        <div class="flex-1 min-w-0">
+          <a href="{{ url_for('funder.business_detail', business_id=biz.id) }}" class="text-lg font-bold text-primary hover:text-secondary transition-colors font-['Manrope'] line-clamp-1">{{ biz.name }}</a>
+          {% if biz.sector %}<p class="text-xs text-on-surface-variant mt-0.5">{{ biz.sector.name }}</p>{% endif %}
+        </div>
+        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full ml-2 flex-shrink-0
+          {% if biz.status == 'growing' %}bg-secondary/10 text-secondary
+          {% elif biz.status == 'launched' %}bg-primary/10 text-primary
+          {% elif biz.status == 'pre_launch' %}bg-amber-500/10 text-amber-700
+          {% else %}bg-surface-container text-on-surface-variant{% endif %}">
+          {{ (biz.status or 'idea').replace('_',' ').title() }}
+        </span>
+      </div>
+      {% if biz.tagline %}
+      <p class="text-sm text-on-surface-variant mb-4 line-clamp-2 flex-grow">{{ biz.tagline }}</p>
+      {% else %}
+      <div class="flex-grow"></div>
+      {% endif %}
+      <div class="flex flex-wrap gap-3 text-xs text-on-surface-variant mb-4">
+        {% if biz.num_employees %}
+        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">group</span>{{ biz.num_employees }}</span>
+        {% endif %}
+        {% if biz.annual_revenue_projection %}
+        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">trending_up</span>${{ '{:,.0f}'.format(biz.annual_revenue_projection) }}</span>
+        {% endif %}
+        {% if biz.funding_needed and biz.funding_needed > 0 %}
+        <span class="text-secondary font-bold flex items-center gap-1"><span class="material-symbols-outlined text-sm">payments</span>Seeking ${{ '{:,.0f}'.format(biz.funding_needed) }}</span>
+        {% endif %}
+        {% if biz.equity_listing_active and biz.equity_pct_available %}
+        <span class="bg-primary/10 text-primary font-bold px-2 py-0.5 rounded-full flex items-center gap-1"><span class="material-symbols-outlined text-sm">pie_chart</span>{{ biz.equity_pct_available }}% equity — ${{ '{:,.0f}'.format(biz.equity_asking_price or 0) }}</span>
+        {% endif %}
+      </div>
+      <!-- Completeness Bar -->
+      <div class="mb-4">
+        <div class="flex justify-between items-center mb-1">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Profile Completeness</span>
+          <span class="text-[10px] font-bold text-primary">{{ biz.data_completeness_score or 0 }}%</span>
+        </div>
+        <div class="h-1 bg-surface-container rounded-full overflow-hidden">
+          <div class="h-full bg-secondary rounded-full" style="width:{{ biz.data_completeness_score or 0 }}%"></div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="{{ url_for('funder.business_profile', business_id=biz.id) }}" class="flex-1 text-center bg-primary text-white py-2 rounded-md text-sm font-bold hover:opacity-90 transition-all">View</a>
+        <a href="{{ url_for('negotiation.make_offer', business_id=biz.id) }}" class="px-3 py-2 rounded-md text-sm font-bold bg-secondary text-on-secondary hover:opacity-90 transition-all">Offer</a>
+        {% if fp %}
+        <button class="watchlist-btn px-3 py-2 rounded-md text-sm font-bold transition-all
+          {% if biz.id in watchlist_ids %}bg-secondary/10 text-secondary{% else %}bg-surface-container text-on-surface-variant hover:bg-secondary/10 hover:text-secondary{% endif %}"
+                data-biz-id="{{ biz.id }}"
+                data-in-watchlist="{{ 'true' if biz.id in watchlist_ids else 'false' }}">
+          {% if biz.id in watchlist_ids %}
+          <span class="material-symbols-outlined text-sm" style="font-variation-settings:'FILL' 1;">bookmark</span>
+          {% else %}
+          <span class="material-symbols-outlined text-sm">bookmark</span>
+          {% endif %}
+        </button>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  {% if results['pages'] > 1 %}
+  <div class="flex items-center justify-center gap-2">
+    {% if results['page'] > 1 %}
+    <a href="{{ url_for('funder.discover', page=results['page']-1, **filters) }}" class="w-10 h-10 flex items-center justify-center rounded-md bg-surface-container-lowest editorial-shadow text-primary font-bold hover:bg-primary hover:text-white transition-all">
+      <span class="material-symbols-outlined text-sm">chevron_left</span>
+    </a>
+    {% endif %}
+    {% for p in range(1, results['pages']+1) %}
+    <a href="{{ url_for('funder.discover', page=p, **filters) }}"
+       class="w-10 h-10 flex items-center justify-center rounded-md font-bold text-sm transition-all
+       {% if p == results['page'] %}bg-primary text-white{% else %}bg-surface-container-lowest editorial-shadow text-on-surface-variant hover:bg-primary hover:text-white{% endif %}">
+      {{ p }}
+    </a>
+    {% endfor %}
+    {% if results['page'] < results['pages'] %}
+    <a href="{{ url_for('funder.discover', page=results['page']+1, **filters) }}" class="w-10 h-10 flex items-center justify-center rounded-md bg-surface-container-lowest editorial-shadow text-primary font-bold hover:bg-primary hover:text-white transition-all">
+      <span class="material-symbols-outlined text-sm">chevron_right</span>
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <!-- Empty State -->
+  <div class="bg-surface-container-low rounded-xl py-24 flex flex-col items-center justify-center text-center">
+    <div class="w-20 h-20 bg-surface-container rounded-full flex items-center justify-center mb-6">
+      <span class="material-symbols-outlined text-4xl text-slate-300">search_off</span>
+    </div>
+    <h3 class="text-2xl font-bold text-primary mb-3 font-['Manrope']">No businesses match your filters</h3>
+    <p class="text-on-surface-variant mb-8">Try adjusting your search criteria.</p>
+    <a href="{{ url_for('funder.discover') }}" class="inline-flex items-center gap-2 text-primary font-bold hover:text-secondary transition-colors">
+      <span class="material-symbols-outlined">restart_alt</span>
+      Clear filters
+    </a>
+  </div>
+  {% endif %}
+
+</main>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const WATCHLIST_URL = "{{ url_for('funder.watchlist_toggle') }}";
+const CSRF = "{{ csrf_token() }}";
+document.querySelectorAll('.watchlist-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const bizId = btn.dataset.bizId;
+    const fd = new FormData();
+    fd.append('business_id', bizId);
+    fd.append('csrf_token', CSRF);
+    const res = await fetch(WATCHLIST_URL, {method:'POST', body:fd});
+    const data = await res.json();
+    btn.dataset.inWatchlist = data.in_watchlist ? 'true' : 'false';
+    const icon = btn.querySelector('.material-symbols-outlined');
+    if (data.in_watchlist) {
+      btn.classList.add('bg-secondary/10', 'text-secondary');
+      btn.classList.remove('bg-surface-container', 'text-on-surface-variant');
+      if (icon) icon.style.fontVariationSettings = "'FILL' 1";
+    } else {
+      btn.classList.remove('bg-secondary/10', 'text-secondary');
+      btn.classList.add('bg-surface-container', 'text-on-surface-variant');
+      if (icon) icon.style.fontVariationSettings = "'FILL' 0";
+    }
+  });
+});
+</script>
+{% endblock %}

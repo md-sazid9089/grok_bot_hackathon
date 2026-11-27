@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}Equity Listing - {{ biz.name }}{% endblock %}
+
+{% block body %}
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface flex flex-col py-6 px-4 z-50 overflow-y-auto" style="border-right: 1px solid #eceef0;">
+  <div class="mb-10 px-2">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary">
+        <span class="material-symbols-outlined">store</span>
+      </div>
+      <div>
+        <h2 class="font-bold text-primary leading-tight" style="font-family:'Manrope',sans-serif;">Businesses</h2>
+        <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Management Portal</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="flex-1 space-y-1 text-sm">
+    <a href="{{ url_for('businesses.list_businesses') }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg">
+      <span class="material-symbols-outlined">domain</span>
+      Entity Management
+    </a>
+    <a href="{{ url_for('businesses.create') }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg">
+      <span class="material-symbols-outlined">add_business</span>
+      Create New Entity
+    </a>
+    <a href="{{ url_for('businesses.news') }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg">
+      <span class="material-symbols-outlined">newspaper</span>
+      Sector News
+    </a>
+    <a href="{{ url_for('businesses.info', business_id=biz.id) }}" class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-slate-100 hover:text-primary transition-all rounded-lg">
+      <span class="material-symbols-outlined">info</span>
+      Business Information
+    </a>
+    <a href="{{ url_for('equity.equity_listing', business_id=biz.id) }}" class="flex items-center gap-3 bg-white text-primary rounded-lg px-4 py-3 shadow-sm font-semibold">
+      <span class="material-symbols-outlined">pie_chart</span>
+      Equity Listing
+    </a>
+  </nav>
+
+  <div class="mt-auto pt-6 border-t border-slate-100 space-y-1">
+    <a href="{{ url_for('home.dashboard') }}" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-primary transition-colors rounded-lg text-sm">
+      <span class="material-symbols-outlined text-xl">home</span>
+      Dashboard
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}" style="margin:0;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="flex items-center gap-3 text-slate-500 px-4 py-2 hover:text-error transition-colors w-full text-left text-sm rounded-lg">
+        <span class="material-symbols-outlined text-xl">logout</span>
+        Sign Out
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="ml-64 min-h-screen">
+  <header class="w-full sticky top-0 z-40 bg-white/80 backdrop-blur-xl px-8 h-16 flex justify-between items-center" style="border-bottom: 1px solid #eceef0;">
+    <span class="font-bold text-primary" style="font-family:'Manrope',sans-serif;">Equity Listing</span>
+    <div class="flex items-center gap-3">
+      <a href="{{ url_for('profile.view') }}">
+        <span class="material-symbols-outlined text-slate-400 hover:text-primary cursor-pointer transition-colors">account_circle</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="max-w-5xl mx-auto px-8 py-10">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <h1 class="text-4xl font-extrabold text-primary tracking-tight font-['Manrope']">Equity Listing</h1>
+        <p class="text-slate-500 mt-2">{{ biz.name }} - set your equity offer for investors.</p>
+      </div>
+      <a href="{{ url_for('businesses.info', business_id=biz.id) }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-slate-200 text-slate-600 hover:text-primary hover:border-primary transition-colors text-sm font-semibold">
+        <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+        Back to Profile
+      </a>
+    </div>
+
+    <!-- Status Banner -->
+    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm mb-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="text-sm font-semibold text-slate-700">
+            Listing Status:
+            {% if biz.equity_listing_active %}
+              <span class="text-secondary">Active - visible to investors</span>
+            {% else %}
+              <span class="text-slate-400">Inactive - hidden from investors</span>
+            {% endif %}
+          </div>
+          {% if biz.equity_listed_at %}
+            <div class="text-xs text-slate-400 mt-2">Listed since {{ biz.equity_listed_at.strftime('%b %d, %Y') }}</div>
+          {% endif %}
+        </div>
+        {% if biz.equity_ai_valuation_low and biz.equity_ai_valuation_high %}
+        <div class="text-right">
+          <div class="text-xs text-slate-400">AI Valuation Range</div>
+          <div class="text-lg font-bold text-primary">
+            ${{ '{:,.0f}'.format(biz.equity_ai_valuation_low) }} - ${{ '{:,.0f}'.format(biz.equity_ai_valuation_high) }}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- AI Valuation -->
+    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm mb-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+        <h3 class="text-lg font-bold text-primary">AI Valuation Estimate</h3>
+        <button type="button" id="btn-ai-valuation" class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-secondary text-on-secondary text-sm font-semibold hover:opacity-90 transition-opacity">
+          Get AI Estimate
+        </button>
+      </div>
+      <div id="valuation-result" class="hidden rounded-lg border border-slate-200 bg-surface-container-low p-4">
+        <div class="flex flex-wrap gap-8 mb-3">
+          <div>
+            <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Low</div>
+            <div id="val-low" class="text-xl font-extrabold text-primary">-</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">High</div>
+            <div id="val-high" class="text-xl font-extrabold text-primary">-</div>
+          </div>
+        </div>
+        <p id="val-reasoning" class="text-sm text-slate-500"></p>
+      </div>
+      {% if biz.equity_ai_valuation_low %}
+      <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          var block = document.getElementById('valuation-result');
+          if (block) block.classList.remove('hidden');
+          document.getElementById('val-low').textContent = '$' + {{ biz.equity_ai_valuation_low | int }}.toLocaleString();
+          document.getElementById('val-high').textContent = '$' + {{ biz.equity_ai_valuation_high | int }}.toLocaleString();
+        });
+      </script>
+      {% endif %}
+    </div>
+
+    <!-- Listing Form -->
+    <form method="POST" action="{{ url_for('equity.save_equity', business_id=biz.id) }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm mb-6">
+        <h3 class="text-lg font-bold text-primary mb-6">Equity Offer Details</h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label for="equity_pct_available" class="block text-sm font-semibold text-slate-700">Equity % Available <span class="text-error">*</span></label>
+            <input type="number" id="equity_pct_available" name="equity_pct_available"
+                   class="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                   value="{{ biz.equity_pct_available or '' }}" min="0.1" max="99" step="0.1" placeholder="e.g. 15">
+            <p class="mt-1 text-xs text-slate-400">Percentage of the company you're willing to sell.</p>
+          </div>
+          <div>
+            <label for="equity_asking_price" class="block text-sm font-semibold text-slate-700">Asking Price (USD) <span class="text-error">*</span></label>
+            <input type="number" id="equity_asking_price" name="equity_asking_price"
+                   class="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                   value="{{ biz.equity_asking_price | int if biz.equity_asking_price else '' }}" min="1" step="1000" placeholder="e.g. 150000">
+            <p class="mt-1 text-xs text-slate-400">Total price for the equity stake above.</p>
+          </div>
+          <div>
+            <label for="equity_min_price" class="block text-sm font-semibold text-slate-700">Minimum Acceptable Price (USD)</label>
+            <input type="number" id="equity_min_price" name="equity_min_price"
+                   class="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                   value="{{ biz.equity_min_price | int if biz.equity_min_price else '' }}" min="1" step="1000" placeholder="e.g. 100000">
+            <p class="mt-1 text-xs text-slate-400">Floor for negotiations. Not shown to investors.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 border-t border-slate-200 mt-6 pt-4">
+          <label class="profile-toggle">
+            <input type="checkbox" name="equity_listing_active" value="1" {% if biz.equity_listing_active %}checked{% endif %}>
+            <span class="profile-toggle__track"><span class="profile-toggle__thumb"></span></span>
+          </label>
+          <div>
+            <div class="text-sm font-semibold text-slate-700">Make listing public</div>
+            <div class="text-xs text-slate-400">Investors will see this listing in the discovery page.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        <button type="submit" class="inline-flex items-center justify-center px-5 py-2.5 rounded-md bg-primary text-on-primary text-sm font-semibold hover:opacity-90 transition-opacity">Save Listing</button>
+        <a href="{{ url_for('businesses.info', business_id=biz.id) }}" class="inline-flex items-center justify-center px-5 py-2.5 rounded-md border border-slate-200 text-slate-600 hover:text-primary hover:border-primary transition-colors text-sm font-semibold">Cancel</a>
+      </div>
+    </form>
+  </div>
+</main>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+.profile-toggle { position:relative; display:inline-flex; align-items:center; cursor:pointer; flex-shrink:0; }
+.profile-toggle input[type="checkbox"] { position:absolute; opacity:0; width:0; height:0; }
+.profile-toggle__track { width:44px; height:24px; background: #e2e8f0; border-radius:999px; position:relative; transition:background .2s; }
+.profile-toggle input:checked ~ .profile-toggle__track { background: #001b44; }
+.profile-toggle__thumb { position:absolute; top:3px; left:3px; width:18px; height:18px; background:#fff; border-radius:999px; transition:transform .2s; box-shadow:0 1px 2px rgba(0,0,0,0.12); }
+.profile-toggle input:checked ~ .profile-toggle__track .profile-toggle__thumb { transform:translateX(20px); }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('btn-ai-valuation').addEventListener('click', function() {
+  var btn = this;
+  btn.disabled = true;
+  btn.textContent = 'Generating...';
+  fetch('{{ url_for("equity.ai_valuation", business_id=biz.id) }}', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token() }}' },
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.ok) {
+      document.getElementById('val-low').textContent = '$' + data.low.toLocaleString();
+      document.getElementById('val-high').textContent = '$' + data.high.toLocaleString();
+      document.getElementById('val-reasoning').textContent = data.reasoning;
+      document.getElementById('valuation-result').classList.remove('hidden');
+    } else {
+      alert(data.error || 'Valuation failed.');
+    }
+    btn.disabled = false;
+    btn.textContent = 'Get AI Estimate';
+  })
+  .catch(() => {
+    alert('Request failed.');
+    btn.disabled = false;
+    btn.textContent = 'Get AI Estimate';
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>{% block title %}LaunchPad{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "background": "#f7f9fb",
+            "surface-tint": "#3c5d9c",
+            "inverse-primary": "#aec6ff",
+            "on-secondary-fixed-variant": "#00531e",
+            "on-primary-fixed-variant": "#224583",
+            "surface-dim": "#d8dadc",
+            "inverse-surface": "#2d3133",
+            "secondary-fixed-dim": "#3ce36a",
+            "secondary": "#006e2a",
+            "tertiary-container": "#002e71",
+            "on-tertiary-container": "#6e97f6",
+            "surface-container-high": "#e6e8ea",
+            "on-secondary": "#ffffff",
+            "on-error": "#ffffff",
+            "outline-variant": "#c4c6d2",
+            "on-secondary-container": "#00732c",
+            "on-tertiary-fixed-variant": "#00429c",
+            "secondary-fixed": "#69ff87",
+            "on-error-container": "#93000a",
+            "surface-bright": "#f7f9fb",
+            "surface-variant": "#e0e3e5",
+            "primary-fixed": "#d8e2ff",
+            "outline": "#747781",
+            "error-container": "#ffdad6",
+            "tertiary": "#001a47",
+            "on-tertiary": "#ffffff",
+            "on-primary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "surface": "#f7f9fb",
+            "on-surface": "#191c1e",
+            "on-surface-variant": "#434750",
+            "on-tertiary-fixed": "#001945",
+            "tertiary-fixed": "#d9e2ff",
+            "on-primary-container": "#7999dc",
+            "surface-container-highest": "#e0e3e5",
+            "on-background": "#191c1e",
+            "primary-container": "#002f6c",
+            "inverse-on-surface": "#eff1f3",
+            "surface-container": "#eceef0",
+            "tertiary-fixed-dim": "#b0c6ff",
+            "on-primary-fixed": "#001a42",
+            "secondary-container": "#5cfd80",
+            "primary": "#001b44",
+            "error": "#ba1a1a",
+            "primary-fixed-dim": "#aec6ff",
+            "surface-container-low": "#f2f4f6",
+            "on-secondary-fixed": "#002108"
+          },
+          borderRadius: {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          fontFamily: {
+            "headline": ["Manrope"],
+            "body": ["Inter"],
+            "label": ["Inter"]
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3, .headline { font-family: 'Manrope', sans-serif; }
+    .editorial-shadow { box-shadow: 0px 20px 40px rgba(25, 28, 30, 0.06); }
+    .glass-sidebar { background: rgba(247, 249, 251, 0.8); backdrop-filter: blur(24px); }
+    
+    /* Quick Actions Dashboard Cards */
+    .quick-card {
+      background: #ffffff !important;
+      border: 1.5px solid #94a3b8 !important;
+      border-radius: 16px !important;
+      box-shadow: 0px 10px 25px rgba(25, 28, 30, 0.08) !important;
+      padding: 24px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 12px !important;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+      text-decoration: none !important;
+      color: inherit !important;
+      position: relative !important;
+      overflow: hidden !important;
+      cursor: pointer !important;
+    }
+    .quick-card:hover {
+      border-color: #001b44 !important; /* Matches tailwind primary */
+      box-shadow: 0px 20px 40px rgba(25, 28, 30, 0.15) !important;
+      transform: translateY(-6px) !important;
+    }
+    .quick-card__icon { 
+      font-size: 32px !important; 
+      line-height: 1 !important;
+      margin-bottom: 4px !important;
+      color: #001b44 !important;
+    }
+    .quick-card__title { 
+      font-size: 1.125rem !important; 
+      font-weight: 700 !important; 
+      color: #001b44 !important;
+      margin: 0 !important;
+    }
+    .quick-card__desc { 
+      font-size: 0.875rem !important; 
+      color: #434750 !important; 
+      flex: 1 !important;
+      line-height: 1.5 !important;
+    }
+    .quick-card__cta {
+      font-size: 0.75rem !important;
+      font-weight: 800 !important;
+      color: #001b44 !important;
+      margin-top: 8px !important;
+      letter-spacing: 0.05em !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      text-transform: uppercase !important;
+    }
+    
+    /* Flash message styles */
+    .flash-bar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+      display: flex; flex-direction: column; gap: 0.25rem;
+      pointer-events: none;
+    }
+    .flash-bar__item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.75rem 1.5rem; font-size: 0.875rem; font-weight: 500;
+      pointer-events: all;
+    }
+    .flash-bar__item--success { background: #006e2a; color: #fff; }
+    .flash-bar__item--danger  { background: #ba1a1a; color: #fff; }
+    .flash-bar__item--warning { background: #7a5900; color: #fff; }
+    .flash-bar__item--info    { background: #001b44; color: #fff; }
+    .flash-bar__close {
+      background: none; border: none; color: inherit; cursor: pointer;
+      font-size: 1.1rem; line-height: 1; padding: 0 0 0 1rem; opacity: 0.8;
+    }
+    .flash-bar__close:hover { opacity: 1; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-surface text-on-surface antialiased" data-ai-loading-mode="{{ ai_loading_mode or 'generic' }}">
+
+  <!-- Flash messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-bar" id="flash-bar">
+      {% for category, message in messages %}
+      <div class="flash-bar__item flash-bar__item--{{ category }}">
+        <span>{{ message }}</span>
+        <button class="flash-bar__close" onclick="this.parentElement.remove()" aria-label="Dismiss">&times;</button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block body %}{% endblock %}
+
+  <!-- AI Loading Overlay -->
+  <div id="ai-loading-overlay" style="display:none; position:fixed; inset:0; z-index:9998; background:rgba(0,27,68,0.7); backdrop-filter:blur(4px); flex-direction:column; align-items:center; justify-content:center;" aria-hidden="true">
+    <div style="background:#fff; border-radius:0.5rem; padding:2.5rem; max-width:28rem; width:90%; text-align:center;" role="status" aria-live="polite" data-loading-mode="{{ ai_loading_mode or 'generic' }}">
+      <div style="width:3rem; height:3rem; border:3px solid #e6e8ea; border-top-color:#001b44; border-radius:50%; animation:spin 0.8s linear infinite; margin:0 auto 1.5rem;"></div>
+      <h3 style="font-family:'Manrope',sans-serif; font-size:1.125rem; font-weight:700; color:#001b44; margin-bottom:0.5rem;">Working On Your AI Request…</h3>
+      <p style="color:#434750; font-size:0.875rem; margin-bottom:1.5rem;" id="ai-loading-message">Preparing request.</p>
+      <div style="height:4px; background:#e6e8ea; border-radius:2px; overflow:hidden;">
+        <div id="ai-loading-progress-fill" style="height:100%; background:#006e2a; width:0%; transition:width 0.5s ease;"></div>
+      </div>
+      <p style="color:#747781; font-size:0.75rem; margin-top:1rem;">Please keep this tab open until completion.</p>
+    </div>
+  </div>
+  <style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+
+  <script src="{{ url_for('static', filename='js/ai_loading.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+
+  <script>
+    // Auto-dismiss flash messages after 5s
+    setTimeout(() => {
+      const bar = document.getElementById('flash-bar');
+      if (bar) bar.remove();
+    }, 5000);
+  </script>
+</body>
+</html>

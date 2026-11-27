@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}My Profile — LaunchPad{% endblock %}
+
+{% block body %}
+<div class="flex min-h-screen">
+
+  <!-- Sidebar -->
+  <aside class="h-screen w-72 flex flex-col py-8 px-6 bg-slate-50/80 backdrop-blur-xl shadow-[20px_0_40px_rgba(25,28,30,0.06)] z-20 flex-shrink-0 fixed left-0 top-0 overflow-y-auto">
+    <div class="mb-8">
+      <div class="flex items-center gap-3 mb-1">
+        <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+          <span class="material-symbols-outlined text-on-primary text-sm">person</span>
+        </div>
+        <span class="text-xl font-extrabold text-primary tracking-tight font-['Manrope']">LaunchPad</span>
+      </div>
+      <p class="text-[10px] uppercase tracking-widest text-slate-500 font-semibold pl-11">Profile</p>
+    </div>
+
+    <nav class="flex-1 space-y-1 text-sm">
+      <a href="{{ url_for('profile.view') }}" class="flex items-center gap-3 px-3 py-2.5 text-primary font-bold bg-white rounded-lg shadow-sm border-r-4 border-secondary">
+        <span class="material-symbols-outlined text-[20px]">person</span>
+        My Profile
+      </a>
+      <a href="{{ url_for('profile.edit') }}" class="flex items-center gap-3 px-3 py-2.5 text-slate-600 hover:bg-white/80 hover:text-primary rounded-lg transition-all hover:translate-x-1 duration-200 font-medium">
+        <span class="material-symbols-outlined text-[20px]">edit</span>
+        Edit Profile
+      </a>
+    </nav>
+
+    <div class="mt-auto pt-6 border-t border-outline-variant/15 space-y-1">
+      <a href="{{ url_for('home.dashboard') }}" class="flex items-center gap-3 px-3 py-2 text-slate-500 hover:text-primary text-sm rounded-lg transition-colors font-medium">
+        <span class="material-symbols-outlined text-[20px]">home</span>
+        Dashboard
+      </a>
+      <form method="POST" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="flex items-center gap-3 px-3 py-2 text-slate-500 hover:text-error text-sm w-full text-left rounded-lg transition-colors font-medium">
+          <span class="material-symbols-outlined text-[20px]">logout</span>
+          Sign Out
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="ml-72 flex-1 min-h-screen bg-surface">
+    <header class="w-full h-16 flex justify-between items-center px-8 bg-white/80 backdrop-blur-xl sticky top-0 z-40" style="border-bottom:1px solid #eceef0;">
+      <div class="text-lg font-bold text-primary tracking-tight font-['Manrope']">My Profile</div>
+      <a href="{{ url_for('profile.edit') }}" class="flex items-center gap-2 bg-primary text-on-primary px-5 py-2 rounded-md font-bold text-sm hover:opacity-90 transition-all active:scale-95">
+        <span class="material-symbols-outlined text-sm">edit</span>
+        Edit Profile
+      </a>
+    </header>
+
+    <main class="p-10 max-w-4xl mx-auto space-y-6">
+
+      <!-- Profile Header Card -->
+      <div class="bg-surface-container-lowest rounded-xl p-8 editorial-shadow flex flex-col md:flex-row items-start gap-6">
+        <div class="w-20 h-20 rounded-full bg-primary flex items-center justify-center flex-shrink-0 overflow-hidden">
+          {% if current_user.profile_photo_url %}
+            <img src="{{ current_user.profile_photo_url }}" alt="Profile photo" class="w-20 h-20 object-cover">
+          {% else %}
+            <span class="text-on-primary font-bold text-2xl">{{ current_user.first_name[0] }}{{ current_user.last_name[0] }}</span>
+          {% endif %}
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-3 flex-wrap mb-1">
+            <h1 class="text-3xl font-extrabold text-primary tracking-tight font-['Manrope']">{{ current_user.full_name }}</h1>
+            {% if current_user.is_funder %}
+              <span class="px-3 py-1 bg-primary text-on-primary rounded-full text-[10px] font-bold uppercase tracking-widest">Investor</span>
+            {% else %}
+              <span class="px-3 py-1 bg-secondary/10 text-secondary rounded-full text-[10px] font-bold uppercase tracking-widest">Business Owner</span>
+            {% endif %}
+          </div>
+          <p class="text-on-surface-variant text-sm mb-3">{{ current_user.email }}</p>
+          {% if current_user.bio %}
+            <p class="text-on-surface text-sm leading-relaxed">{{ current_user.bio }}</p>
+          {% else %}
+            <p class="text-on-surface-variant text-sm italic">No bio added yet. <a href="{{ url_for('profile.edit') }}" class="text-primary font-medium not-italic">Add one →</a></p>
+          {% endif %}
+        </div>
+        <div class="flex flex-col gap-1 text-sm flex-shrink-0">
+          <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Member Since</span>
+          <span class="font-bold text-primary">{{ current_user.created_at.strftime('%B %Y') if current_user.created_at else '—' }}</span>
+        </div>
+      </div>
+
+      <!-- Two-column cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Contact & Location -->
+        <div class="bg-surface-container-lowest rounded-xl p-6 editorial-shadow">
+          <h3 class="text-xs font-bold text-primary uppercase tracking-wider mb-4 font-['Manrope']">Contact & Location</h3>
+          <dl class="space-y-3 text-sm">
+            <div class="flex justify-between items-start gap-4">
+              <dt class="text-on-surface-variant flex-shrink-0">Phone</dt>
+              <dd class="text-on-surface font-medium text-right">{{ current_user.phone or '—' }}</dd>
+            </div>
+            <div class="flex justify-between items-start gap-4">
+              <dt class="text-on-surface-variant flex-shrink-0">Address</dt>
+              <dd class="text-on-surface font-medium text-right">
+                {% set has_address = current_user.address_line1 or current_user.city %}
+                {% if has_address %}
+                  {% if current_user.address_line1 %}{{ current_user.address_line1 }}<br>{% endif %}
+                  {% if current_user.address_line2 %}{{ current_user.address_line2 }}<br>{% endif %}
+                  {% set loc_parts = [current_user.city, current_user.state, current_user.zip_code] | select | list %}
+                  {% if loc_parts %}{{ loc_parts | join(', ') }}<br>{% endif %}
+                  {% if current_user.country %}{{ current_user.country }}{% endif %}
+                {% else %}—{% endif %}
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Privacy Settings -->
+        <div class="bg-surface-container-lowest rounded-xl p-6 editorial-shadow">
+          <h3 class="text-xs font-bold text-primary uppercase tracking-wider mb-4 font-['Manrope']">Privacy Settings</h3>
+          {% set s = current_user.settings %}
+          {% if s %}
+          <div class="space-y-0 text-sm divide-y divide-surface-container">
+            {% macro prow(label, is_on) %}
+            <div class="flex justify-between items-center py-2">
+              <span class="text-on-surface-variant">{{ label }}</span>
+              {% if is_on %}
+                <span class="px-2 py-0.5 bg-secondary/10 text-secondary rounded-full text-[10px] font-bold">Visible</span>
+              {% else %}
+                <span class="px-2 py-0.5 bg-surface-container text-on-surface-variant rounded-full text-[10px] font-bold">Hidden</span>
+              {% endif %}
+            </div>
+            {% endmacro %}
+            {{ prow('Email address', s.show_email_publicly) }}
+            {{ prow('Phone number', s.show_phone_publicly) }}
+            {{ prow('Location', s.show_location_publicly) }}
+            {% if not current_user.is_funder %}{{ prow('Business in directory', s.show_business_in_directory) }}{% endif %}
+            <div class="flex justify-between items-center py-2">
+              <span class="text-on-surface-variant">Email notifications</span>
+              {% if s.email_notifications %}
+                <span class="px-2 py-0.5 bg-secondary/10 text-secondary rounded-full text-[10px] font-bold">Enabled</span>
+              {% else %}
+                <span class="px-2 py-0.5 bg-surface-container text-on-surface-variant rounded-full text-[10px] font-bold">Disabled</span>
+              {% endif %}
+            </div>
+          </div>
+          {% else %}
+          <p class="text-on-surface-variant text-sm">Settings not configured. <a href="{{ url_for('profile.edit') }}" class="text-primary font-medium">Edit profile →</a></p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Social Links -->
+      {% set has_social = current_user.social_instagram or current_user.social_linkedin or current_user.social_twitter or current_user.social_tiktok or current_user.social_facebook or current_user.social_website %}
+      {% if has_social %}
+      <div class="bg-surface-container-lowest rounded-xl p-6 editorial-shadow">
+        <h3 class="text-xs font-bold text-primary uppercase tracking-wider mb-4 font-['Manrope']">Social Media & Web</h3>
+        <div class="flex flex-wrap gap-3">
+          {% if current_user.social_instagram %}<a href="{{ current_user.social_instagram }}" target="_blank" rel="noopener" class="px-4 py-2 bg-surface-container-low text-primary rounded-md font-medium text-sm hover:bg-surface-container-high transition-colors">Instagram</a>{% endif %}
+          {% if current_user.social_linkedin %}<a href="{{ current_user.social_linkedin }}" target="_blank" rel="noopener" class="px-4 py-2 bg-surface-container-low text-primary rounded-md font-medium text-sm hover:bg-surface-container-high transition-colors">LinkedIn</a>{% endif %}
+          {% if current_user.social_twitter %}<a href="{{ current_user.social_twitter }}" target="_blank" rel="noopener" class="px-4 py-2 bg-surface-container-low text-primary rounded-md font-medium text-sm hover:bg-surface-container-high transition-colors">Twitter / X</a>{% endif %}
+          {% if current_user.social_tiktok %}<a href="{{ current_user.social_tiktok }}" target="_blank" rel="noopener" class="px-4 py-2 bg-surface-container-low text-primary rounded-md font-medium text-sm hover:bg-surface-container-high transition-colors">TikTok</a>{% endif %}
+          {% if current_user.social_facebook %}<a href="{{ current_user.social_facebook }}" target="_blank" rel="noopener" class="px-4 py-2 bg-surface-container-low text-primary rounded-md font-medium text-sm hover:bg-surface-container-high transition-colors">Facebook</a>{% endif %}
+          {% if current_user.social_website %}<a href="{{ current_user.social_website }}" target="_blank" rel="noopener" class="px-4 py-2 bg-primary text-on-primary rounded-md font-medium text-sm hover:opacity-90 transition-colors">Website ↗</a>{% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- My Businesses (business owners only) -->
+      {% if not current_user.is_funder %}
+      <div class="bg-surface-container-lowest rounded-xl p-6 editorial-shadow">
+        <div class="flex justify-between items-center mb-5">
+          <h3 class="text-xs font-bold text-primary uppercase tracking-wider font-['Manrope']">My Businesses</h3>
+          <a href="{{ url_for('businesses.list_businesses') }}" class="text-xs font-bold text-secondary hover:text-primary transition-colors">Manage All →</a>
+        </div>
+        {% if businesses %}
+        <div class="space-y-3">
+          {% for biz in businesses %}
+          <div class="flex items-center justify-between p-4 rounded-xl {% if active_business and biz.id == active_business.id %}bg-secondary/5 border border-secondary/20{% else %}bg-surface-container-low{% endif %}">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-primary text-sm">{{ biz.name }}</span>
+                {% if active_business and biz.id == active_business.id %}
+                  <span class="px-2 py-0.5 bg-secondary text-on-secondary rounded-full text-[10px] font-bold">Active</span>
+                {% endif %}
+                <span class="px-2 py-0.5 bg-surface-container text-on-surface-variant rounded-full text-[10px] font-bold">{{ biz.status | replace('_',' ') | title }}</span>
+              </div>
+              {% if biz.tagline %}<p class="text-xs text-on-surface-variant mt-0.5 italic truncate">{{ biz.tagline }}</p>{% endif %}
+            </div>
+            <a href="{{ url_for('businesses.info', business_id=biz.id) }}" class="ml-4 flex-shrink-0 px-3 py-1.5 bg-surface-container text-primary rounded-md font-medium text-xs hover:bg-surface-container-high transition-colors">Edit</a>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-on-surface-variant text-sm">No businesses yet. <a href="{{ url_for('businesses.create') }}" class="text-primary font-medium hover:text-secondary">Create your first →</a></p>
+        {% endif %}
+      </div>
+      {% endif %}
+
+    </main>
+  </div>
+</div>
+{% endblock %}

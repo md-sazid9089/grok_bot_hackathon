@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+{% block title %}Sector Leaders — LaunchPad{% endblock %}
+
+{% macro score_bars(item) %}
+<div class="mt-4 space-y-2">
+  {% for key, label, color in [
+    ('revenue_score','Revenue','bg-blue-400'),
+    ('completeness_score','Completeness','bg-secondary'),
+    ('product_score','Products','bg-amber-400'),
+    ('funding_score','Funding','bg-red-400'),
+    ('stage_score','Stage','bg-purple-400')
+  ] %}
+  <div class="flex items-center gap-3">
+    <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant w-24 flex-shrink-0">{{ label }}</span>
+    <div class="flex-1 h-1.5 bg-surface-container rounded-full overflow-hidden">
+      <div class="{{ color }} h-full rounded-full" style="width:{{ item[key] or 0 }}%"></div>
+    </div>
+    <span class="text-[10px] font-bold text-on-surface-variant w-6 text-right">{{ item[key] or 0 }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro leader_card(rank, item) %}
+<div class="bg-surface-container-lowest rounded-xl p-6 editorial-shadow flex gap-6 items-start hover:translate-y-[-2px] transition-transform duration-300">
+  <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center flex-shrink-0">
+    <span class="text-white font-bold text-sm">{{ rank }}</span>
+  </div>
+  <div class="flex-1 min-w-0">
+    <a href="{{ url_for('funder.business_detail', business_id=item.business_id) }}" class="text-lg font-bold text-primary hover:text-secondary transition-colors font-['Manrope']">{{ item.business.name }}</a>
+    <div class="flex flex-wrap items-center gap-2 mt-1">
+      {% if item.business.sector %}
+      <span class="text-xs font-semibold text-on-surface-variant">{{ item.business.sector.name }}</span>
+      {% endif %}
+      {% if item.business.status %}
+      <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full
+        {% if item.business.status == 'active' %}bg-secondary/10 text-secondary
+        {% else %}bg-surface-container text-on-surface-variant{% endif %}">
+        {{ item.business.status.replace('_',' ').title() }}
+      </span>
+      {% endif %}
+      {% if item.business.city or item.business.state %}
+      <span class="text-xs text-outline">{{ [item.business.city, item.business.state] | select | join(', ') }}</span>
+      {% endif %}
+    </div>
+    {{ score_bars(item) }}
+  </div>
+  <div class="flex-shrink-0 text-right">
+    <div class="text-3xl font-extrabold text-primary tracking-tighter">{{ item.composite_score }}</div>
+    <div class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant mt-1">Score</div>
+  </div>
+</div>
+{% endmacro %}
+
+{% block body %}
+<div class="flex">
+
+<!-- Funder Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 glass-sidebar flex flex-col py-6 px-4 gap-2 z-50">
+  <div class="mb-8 px-4">
+    <h1 class="text-2xl font-bold text-primary tracking-tighter font-['Manrope']">LaunchPad</h1>
+    <p class="text-[10px] uppercase tracking-widest text-slate-500 font-semibold mt-1">Investor Portal</p>
+  </div>
+  <nav class="flex flex-col gap-1 flex-grow">
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.dashboard') }}">
+      <span class="material-symbols-outlined">dashboard</span>
+      <span class="text-sm">Dashboard</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.discover') }}">
+      <span class="material-symbols-outlined">explore</span>
+      <span class="text-sm">Discover</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.investments') }}">
+      <span class="material-symbols-outlined">account_balance_wallet</span>
+      <span class="text-sm">My Investments</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-primary font-bold border-l-4 border-secondary pl-4 bg-surface-container-low transition-all duration-300" href="{{ url_for('funder.sector_leaders') }}">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">leaderboard</span>
+      <span class="text-sm">Sector Leaders</span>
+    </a>
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all duration-300" href="{{ url_for('funder.profile') }}">
+      <span class="material-symbols-outlined">person</span>
+      <span class="text-sm">My Profile</span>
+    </a>
+  </nav>
+  <div class="mt-auto flex flex-col gap-1 pt-6 border-t border-outline-variant/15">
+    <a class="flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-primary hover:bg-surface-container-low rounded-md transition-all" href="{{ url_for('home.dashboard') }}">
+      <span class="material-symbols-outlined">home</span>
+      <span class="text-sm">Home</span>
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="w-full flex items-center gap-3 py-3 text-slate-500 pl-5 hover:text-error hover:bg-error-container/20 rounded-md transition-all">
+        <span class="material-symbols-outlined">logout</span>
+        <span class="text-sm">Sign Out</span>
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="ml-64 flex-1 bg-surface min-h-screen">
+  <div class="max-w-7xl mx-auto px-8 py-12">
+
+    <!-- Header -->
+    <div class="mb-12">
+      <h2 class="text-5xl font-extrabold tracking-tighter text-primary mb-4 leading-tight font-['Manrope']">
+        Sector <em class="text-secondary not-italic">Leaders</em>
+      </h2>
+      <p class="text-on-surface-variant max-w-2xl text-lg leading-relaxed font-['Inter']">
+        Analyze market performance and connect with top-tier businesses across high-growth sectors.
+      </p>
+    </div>
+
+    <!-- Filter Section -->
+    <form method="GET" action="{{ url_for('funder.sector_leaders') }}" class="bg-surface-container-low rounded-xl p-6 mb-12 border-l-4 border-secondary flex flex-wrap items-end gap-6">
+      <div class="flex flex-col gap-2 flex-1 min-w-[240px]">
+        <label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant pl-1">Sector</label>
+        <div class="relative">
+          <select name="sector_id" class="w-full bg-surface-container-lowest rounded-md py-3 px-4 text-on-surface font-semibold focus:ring-2 focus:ring-primary/10 border-0 cursor-pointer appearance-none">
+            <option value="">All Sectors</option>
+            {% for s in sectors %}
+            <option value="{{ s.id }}" {% if filters.sector_id|string == s.id|string %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+          </select>
+          <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">expand_more</span>
+        </div>
+      </div>
+      <div class="flex flex-col gap-2 flex-1 min-w-[240px]">
+        <label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant pl-1">Area / City</label>
+        <div class="relative">
+          <input type="text" name="area" value="{{ filters.area }}" placeholder="e.g. Chicago" class="w-full bg-surface-container-lowest rounded-md py-3 pl-10 pr-4 text-on-surface font-medium placeholder:text-slate-300 focus:ring-2 focus:ring-primary/10 border-0">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">location_on</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <button type="submit" class="bg-secondary text-white font-bold py-3 px-8 rounded-md hover:shadow-lg hover:shadow-secondary/20 transition-all active:scale-[0.98] flex items-center gap-2">
+          <span class="material-symbols-outlined">filter_list</span>
+          Filter
+        </button>
+        <a href="{{ url_for('funder.sector_leaders') }}" class="text-outline font-semibold hover:text-primary transition-colors text-sm">All Sectors</a>
+      </div>
+    </form>
+
+    <!-- Content -->
+    {% if all_sectors_mode %}
+      {% if all_data %}
+        <div class="space-y-6">
+          {% for entry in all_data %}
+          <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+            <!-- Accordion Header -->
+            <button type="button" class="w-full flex items-center justify-between p-6 text-left hover:bg-surface-container-low transition-colors accordion-toggle" data-target="sector-{{ loop.index }}">
+              <div class="flex items-center gap-4">
+                <div class="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center">
+                  <span class="material-symbols-outlined text-primary text-sm">leaderboard</span>
+                </div>
+                <span class="text-lg font-bold text-primary font-['Manrope']">{{ entry.sector.name }}</span>
+              </div>
+              <span class="material-symbols-outlined text-on-surface-variant accordion-icon transition-transform">expand_more</span>
+            </button>
+            <!-- Accordion Body -->
+            <div id="sector-{{ loop.index }}" class="accordion-body hidden px-6 pb-6">
+              {% if entry.sector_summary %}
+              <div class="bg-surface-container-low rounded-xl p-4 mb-6 text-sm text-on-surface-variant leading-relaxed">{{ entry.sector_summary }}</div>
+              {% endif %}
+              <div class="space-y-4">
+                {% for i in range(entry.top3 | length) %}
+                {{ leader_card(i+1, entry.top3[i]) }}
+                {% endfor %}
+              </div>
+              <div class="mt-4">
+                <a href="{{ url_for('funder.sector_leaders', sector_id=entry.sector.id) }}" class="text-sm font-bold text-primary hover:text-secondary flex items-center gap-1 transition-colors">
+                  Full Rankings
+                  <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="bg-surface-container-low rounded-xl min-h-[400px] flex flex-col items-center justify-center text-center p-12">
+          <div class="w-24 h-24 bg-surface-container rounded-full flex items-center justify-center mx-auto mb-8">
+            <span class="material-symbols-outlined text-4xl text-slate-300">search_off</span>
+          </div>
+          <h3 class="text-2xl font-bold text-primary mb-3 font-['Manrope']">No results found</h3>
+          <p class="text-on-surface-variant max-w-md mb-8">No public businesses with networking profiles found.</p>
+          <a href="{{ url_for('funder.sector_leaders') }}" class="text-primary font-bold flex items-center gap-2 hover:gap-4 transition-all">
+            Reset All Filters
+            <span class="material-symbols-outlined">restart_alt</span>
+          </a>
+        </div>
+      {% endif %}
+    {% else %}
+      {% if data.scored %}
+      <div class="space-y-4">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-2xl font-bold text-primary font-['Manrope']">Rankings</h3>
+          <form method="POST" action="{{ url_for('funder.refresh_sector_leaders') }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="sector_id" value="{{ filters.sector_id or '' }}">
+            <input type="hidden" name="area" value="{{ filters.area }}">
+            <button type="submit" class="text-sm font-bold text-primary hover:text-secondary flex items-center gap-1 transition-colors">
+              <span class="material-symbols-outlined text-sm">refresh</span>
+              Refresh Cache
+            </button>
+          </form>
+        </div>
+        {% if data.sector_summary %}
+        <div class="bg-surface-container-low rounded-xl p-6 mb-6 text-sm text-on-surface-variant leading-relaxed">{{ data.sector_summary }}</div>
+        {% endif %}
+        {% for i in range(data.scored | length) %}
+        {{ leader_card(i+1, data.scored[i]) }}
+        {% endfor %}
+      </div>
+      {% else %}
+        <div class="bg-surface-container-low rounded-xl min-h-[400px] flex flex-col items-center justify-center text-center p-12 relative overflow-hidden">
+          <div class="absolute bottom-6 right-8 flex items-center gap-3">
+            <span class="flex h-2 w-2 relative">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+            </span>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Live Market Data Enabled</span>
+          </div>
+          <div class="w-24 h-24 bg-surface-container rounded-full flex items-center justify-center mx-auto mb-8">
+            <span class="material-symbols-outlined text-4xl text-slate-300">search_off</span>
+          </div>
+          <h3 class="text-2xl font-bold text-primary mb-3 font-['Manrope']">No results found</h3>
+          <p class="text-on-surface-variant max-w-md mb-8">No public businesses found for this sector and area. Try a wider search area or different sector.</p>
+          <a href="{{ url_for('funder.sector_leaders') }}" class="text-primary font-bold flex items-center gap-2 hover:gap-4 transition-all">
+            Reset All Filters
+            <span class="material-symbols-outlined">restart_alt</span>
+          </a>
+        </div>
+      {% endif %}
+    {% endif %}
+
+    <!-- Asymmetric Bento Grid -->
+    <div class="mt-20 grid grid-cols-1 md:grid-cols-12 gap-6">
+      <div class="md:col-span-8 bg-primary rounded-xl p-10 text-white relative overflow-hidden">
+        <div class="relative z-10">
+          <span class="bg-secondary px-3 py-1 rounded text-[10px] font-bold uppercase tracking-wider mb-4 inline-block">Market Report</span>
+          <h4 class="text-3xl font-bold mb-4 tracking-tight font-['Manrope']">Emerging Leaders: Q4 2023</h4>
+          <p class="text-slate-300 max-w-lg mb-8 leading-relaxed">Discover the metrics behind the fastest growing sectors. Our proprietary growth algorithm identifies outliers before they hit the mainstream market.</p>
+          <button class="border border-white/20 hover:bg-white hover:text-primary transition-all font-bold px-6 py-3 rounded-md text-sm">
+            View Full Report
+          </button>
+        </div>
+        <div class="absolute right-0 top-0 bottom-0 w-1/3 opacity-10 hidden lg:flex items-center justify-center">
+          <span class="material-symbols-outlined text-[10rem] text-white">bar_chart</span>
+        </div>
+      </div>
+      <div class="md:col-span-4 bg-surface-container-low rounded-xl p-8 flex flex-col justify-between">
+        <div>
+          <span class="material-symbols-outlined text-secondary mb-4 text-3xl" style="font-variation-settings:'FILL' 1;">verified</span>
+          <h4 class="text-xl font-bold text-primary mb-2 font-['Manrope']">Verified Network</h4>
+          <p class="text-on-surface-variant text-sm">All businesses in our directory have passed a rigorous verification process.</p>
+        </div>
+        <div class="mt-8">
+          <p class="text-[11px] text-slate-400 font-medium">500+ verified investors and businesses</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-20 pt-8 border-t border-outline-variant/10 flex justify-between items-center text-slate-400">
+      <span class="text-xs font-bold tracking-widest uppercase">© 2024 LaunchPad Institutional</span>
+      <div class="flex gap-8 text-xs font-bold tracking-widest uppercase">
+        <a class="hover:text-primary transition-colors" href="#">Privacy</a>
+        <a class="hover:text-primary transition-colors" href="#">Compliance</a>
+      </div>
+    </footer>
+
+  </div>
+</main>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Accordion toggle for all-sectors mode
+document.querySelectorAll('.accordion-toggle').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const targetId = btn.dataset.target;
+    const body = document.getElementById(targetId);
+    const icon = btn.querySelector('.accordion-icon');
+    if (body) {
+      body.classList.toggle('hidden');
+      if (icon) icon.style.transform = body.classList.contains('hidden') ? '' : 'rotate(180deg)';
+    }
+  });
+});
+</script>
+{% endblock %}
